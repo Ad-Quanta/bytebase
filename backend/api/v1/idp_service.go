@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -78,16 +79,15 @@ func (s *IdentityProviderService) ListIdentityProviders(ctx context.Context, req
 
 // CreateIdentityProvider creates an identity provider.
 func (s *IdentityProviderService) CreateIdentityProvider(ctx context.Context, req *connect.Request[v1pb.CreateIdentityProviderRequest]) (*connect.Response[v1pb.IdentityProvider], error) {
-	if err := s.checkFeatureAvailable(ctx, req.Msg.IdentityProvider); err != nil {
+	if req.Msg.IdentityProvider == nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.Errorf("identity provider must be set"))
+	}
+	if err := checkIdentityProviderFeature(ctx, s.licenseService, common.GetWorkspaceIDFromContext(ctx), req.Msg.IdentityProvider.Type, req.Msg.IdentityProvider.Domain); err != nil {
 		return nil, err
 	}
 
 	if _, err := utils.GetEffectiveExternalURL(ctx, s.store, s.profile, common.GetWorkspaceIDFromContext(ctx)); err != nil {
 		return nil, err
-	}
-
-	if req.Msg.IdentityProvider == nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.Errorf("identity provider must be set"))
 	}
 
 	if !common.IsValidResourceID(req.Msg.IdentityProviderId) {
@@ -131,10 +131,6 @@ func (s *IdentityProviderService) UpdateIdentityProvider(ctx context.Context, re
 	if req.Msg.UpdateMask == nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.Errorf("update_mask must be set"))
 	}
-	if err := s.checkFeatureAvailable(ctx, req.Msg.IdentityProvider); err != nil {
-		return nil, err
-	}
-
 	identityProviderID, err := common.GetIdentityProviderID(req.Msg.IdentityProvider.Name)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
@@ -158,6 +154,15 @@ func (s *IdentityProviderService) UpdateIdentityProvider(ctx context.Context, re
 		return nil, connect.NewError(connect.CodeNotFound, errors.Errorf("identity provider %q not found", req.Msg.IdentityProvider.Name))
 	}
 
+	providerType := v1pb.IdentityProviderType(identityProviderMessage.Type)
+	domain := identityProviderMessage.Domain
+	if slices.Contains(req.Msg.UpdateMask.Paths, "domain") {
+		domain = req.Msg.IdentityProvider.Domain
+	}
+	if err := checkIdentityProviderFeature(ctx, s.licenseService, wsID, providerType, domain); err != nil {
+		return nil, err
+	}
+
 	patch := &store.UpdateIdentityProviderMessage{
 		ResourceID: identityProviderMessage.ResourceID,
 	}
@@ -176,7 +181,7 @@ func (s *IdentityProviderService) UpdateIdentityProvider(ctx context.Context, re
 		}
 	}
 	if patch.Config != nil {
-		if err := validIdentityProviderConfig(v1pb.IdentityProviderType(identityProviderMessage.Type), req.Msg.IdentityProvider.Config); err != nil {
+		if err := validIdentityProviderConfig(providerType, req.Msg.IdentityProvider.Config); err != nil {
 			return nil, connect.NewError(connect.CodeInvalidArgument, err)
 		}
 		// Don't update client secret if it's empty string.
@@ -223,12 +228,15 @@ var googleGitHubDomains = map[string]bool{
 	"github.com": true,
 }
 
-func (s *IdentityProviderService) checkFeatureAvailable(ctx context.Context, idp *v1pb.IdentityProvider) error {
+func checkIdentityProviderFeature(ctx context.Context, licenseService *enterprise.LicenseService, workspaceID string, providerType v1pb.IdentityProviderType, domain string) error {
+	if providerType == v1pb.IdentityProviderType_OIDC {
+		return nil
+	}
 	featurePlan := v1pb.PlanFeature_FEATURE_ENTERPRISE_SSO
-	if idp.Type == v1pb.IdentityProviderType_OAUTH2 && googleGitHubDomains[idp.Domain] {
+	if providerType == v1pb.IdentityProviderType_OAUTH2 && googleGitHubDomains[domain] {
 		featurePlan = v1pb.PlanFeature_FEATURE_GOOGLE_AND_GITHUB_SSO
 	}
-	if err := s.licenseService.IsFeatureEnabled(ctx, common.GetWorkspaceIDFromContext(ctx), featurePlan); err != nil {
+	if err := licenseService.IsFeatureEnabled(ctx, workspaceID, featurePlan); err != nil {
 		return connect.NewError(connect.CodePermissionDenied, err)
 	}
 	return nil

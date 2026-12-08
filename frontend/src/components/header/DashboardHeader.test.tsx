@@ -7,7 +7,6 @@ import {
   SQL_EDITOR_DATABASE_MODULE,
   WORKSPACE_ROUTE_MY_ISSUES,
 } from "@/app/router";
-import { PlanType } from "@/types/proto-es/v1/subscription_service_pb";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -22,7 +21,6 @@ const mocks = vi.hoisted(() => ({
     fullPath: `/${name}`,
   })),
   push: vi.fn(),
-  currentPlan: 0,
   currentRoute: {
     name: "workspace.project.database.detail",
     fullPath: "/projects/sample-project",
@@ -55,11 +53,6 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/hooks/useAppState", () => ({
   useRecentVisit: () => ({
     record: mocks.record,
-  }),
-  useSubscription: () => ({
-    subscription: {
-      plan: mocks.currentPlan,
-    },
   }),
 }));
 
@@ -139,7 +132,6 @@ beforeEach(async () => {
     value: 1024,
   });
   window.open = vi.fn();
-  mocks.currentPlan = PlanType.FREE;
   mocks.currentRoute = {
     name: "workspace.project.database.detail",
     fullPath: "/projects/sample-project",
@@ -154,31 +146,27 @@ beforeEach(async () => {
 });
 
 describe("DashboardHeader", () => {
-  test.each([PlanType.FREE, PlanType.ENTERPRISE])(
-    "keeps secondary commands reachable through overflow on narrow phones (%s)",
-    async (plan) => {
-      window.innerWidth = 320;
-      mocks.currentPlan = plan;
-      const { container, render, unmount } = renderIntoContainer(
-        <DashboardHeader showLogo showMobileSidebarToggle />
-      );
-      try {
-        render();
-        expect(container.querySelector('button[aria-label="Agent"]')).not.toBeNull();
-        expect(container.querySelector('a[aria-label="SQL Editor"]')).not.toBeNull();
-        expect(container.querySelector('button[aria-label="My Issues"]')).toBeNull();
+  test("keeps My Issues reachable on narrow phones without the help link", async () => {
+    window.innerWidth = 320;
+    const { container, render, unmount } = renderIntoContainer(
+      <DashboardHeader showLogo showMobileSidebarToggle />
+    );
+    try {
+      render();
+      expect(container.querySelector('button[aria-label="Agent"]')).not.toBeNull();
+      expect(container.querySelector('a[aria-label="SQL Editor"]')).not.toBeNull();
+      expect(container.querySelector('button[aria-label="My Issues"]')).toBeNull();
 
-        await act(async () => screen.getByRole("button", { name: "More" }).click());
-        const issues = screen.getByRole("menuitem", { name: "My Issues" });
-        expect(screen.queryByRole("menuitem", { name: "Want help" }) !== null).toBe(plan === PlanType.FREE);
-        await act(async () => issues.click());
-        expect(mocks.push).toHaveBeenCalledWith({ name: WORKSPACE_ROUTE_MY_ISSUES });
-        expect(mocks.record).toHaveBeenCalledWith(`/${WORKSPACE_ROUTE_MY_ISSUES}`);
-      } finally {
-        unmount();
-      }
+      await act(async () => screen.getByRole("button", { name: "More" }).click());
+      const issues = screen.getByRole("menuitem", { name: "My Issues" });
+      expect(screen.queryByRole("menuitem", { name: "Want help" })).toBeNull();
+      await act(async () => issues.click());
+      expect(mocks.push).toHaveBeenCalledWith({ name: WORKSPACE_ROUTE_MY_ISSUES });
+      expect(mocks.record).toHaveBeenCalledWith(`/${WORKSPACE_ROUTE_MY_ISSUES}`);
+    } finally {
+      unmount();
     }
-  );
+  });
 
   test("uses the shared open action for every Agent launch", async () => {
     const { container, render, unmount } = renderIntoContainer(

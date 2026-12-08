@@ -11,12 +11,10 @@ import { hexToColor } from "@/utils";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mocks = vi.hoisted(() => ({
-  getMinimumRequiredPlan: vi.fn(),
   isDev: vi.fn(),
   routerPush: vi.fn(),
   t: vi.fn(),
   urlfy: vi.fn((value: string) => `https://${value}`),
-  useAppStore: vi.fn(),
   usePlanFeature: vi.fn(),
   useServerState: vi.fn(),
   useSubscriptionState: vi.fn(),
@@ -32,16 +30,11 @@ const translations: Record<string, string> = {
     "{{plan}} trial expires in {{days}} days on {{expireAt}}",
   "common.configure-now": "Configure now",
   "common.dismiss": "Dismiss",
-  "subscription.overuse-modal.description": "Overuse {{plan}}",
-  "subscription.overuse-warning": "{{neededPlan}} on {{currentPlan}}",
   "subscription.plan.enterprise.title": "Enterprise",
-  "subscription.plan-features": "{{plan}} Features",
   "subscription.plan.free.title": "Free",
   "subscription.plan.team.title": "Pro",
   "subscription.purchase.subscribe": "Subscribe now",
   "subscription.purchase.update": "Update Subscription",
-  "subscription.upgrade": "Upgrade",
-  "subscription.upgrade-now": "Upgrade Now",
 };
 
 function interpolate(key: string, values?: Record<string, unknown>) {
@@ -81,10 +74,6 @@ vi.mock("@/app/router", () => ({
     push: mocks.routerPush,
     resolve: (to: unknown) => ({ href: String(to), fullPath: String(to) }),
   },
-}));
-
-vi.mock("@/stores/app", () => ({
-  useAppStore: mocks.useAppStore,
 }));
 
 vi.mock("@/utils", () => ({
@@ -134,8 +123,6 @@ function renderIntoContainer(element: ReactElement) {
 }
 
 beforeEach(async () => {
-  mocks.getMinimumRequiredPlan.mockReset();
-  mocks.getMinimumRequiredPlan.mockReturnValue(PlanType.FREE);
   mocks.isDev.mockReset();
   mocks.isDev.mockReturnValue(false);
   mocks.routerPush.mockReset();
@@ -155,12 +142,6 @@ beforeEach(async () => {
   mocks.useWorkspacePermission.mockReturnValue(false);
   mocks.useWorkspaceProfile.mockReset();
   mocks.useWorkspaceProfile.mockReturnValue(undefined);
-  mocks.useAppStore.mockReset();
-  mocks.useAppStore.mockImplementation((selector) =>
-    selector({
-      getMinimumRequiredPlan: mocks.getMinimumRequiredPlan,
-    })
-  );
   ({ BannersWrapper } = await import("./BannersWrapper"));
 });
 
@@ -280,44 +261,14 @@ describe("BannersWrapper", () => {
     unmount();
   });
 
-  test("renders upgrade banner for unlicensed features above current plan", () => {
+  test("omits the upgrade banner for unlicensed features", () => {
     mocks.useServerState.mockReturnValue({
       needConfigureExternalUrl: false,
       serverInfo: { unlicensedFeatures: ["FEATURE_BATCH_QUERY"] },
     });
-    mocks.getMinimumRequiredPlan.mockReturnValue(PlanType.TEAM);
     const { container, unmount } = renderIntoContainer(<BannersWrapper />);
 
-    expect(container.textContent).toContain("Pro Features on Free");
-    expect(container.textContent).toContain("Upgrade");
-    unmount();
-  });
-
-  test("allows the upgrade banner to grow when the message wraps", () => {
-    mocks.useServerState.mockReturnValue({
-      needConfigureExternalUrl: false,
-      serverInfo: { unlicensedFeatures: ["FEATURE_BATCH_QUERY"] },
-    });
-    mocks.getMinimumRequiredPlan.mockReturnValue(PlanType.TEAM);
-    const { container, unmount } = renderIntoContainer(<BannersWrapper />);
-
-    const banner = container.querySelector(".bb-banner-scroll");
-    const classes = banner?.className.split(/\s+/) ?? [];
-    expect(classes).toContain("min-h-10");
-    expect(classes).not.toContain("h-10");
-    const content = banner?.firstElementChild;
-    const contentClasses = content?.className.split(/\s+/) ?? [];
-    expect(contentClasses).toContain("flex-row");
-    expect(contentClasses).toContain("flex-wrap");
-    expect(contentClasses).not.toContain("flex-col");
-    const messageContainer = container.querySelector(
-      '[data-label="bb-upgrade-banner-message"]'
-    )?.parentElement;
-    expect(messageContainer?.className).toContain("flex-[0_1_auto]");
-    expect(
-      container.querySelector('[data-label="bb-upgrade-banner-message"]')
-    ).not.toBeNull();
-
+    expect(container.textContent).toBe("");
     unmount();
   });
 });

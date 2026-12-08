@@ -1078,7 +1078,6 @@
     "view": "表示",
     "view-details": "詳細を表示",
     "view-doc": "ドキュメントを見る",
-    "want-help": "ヘルプが必要ですか",
     "warning": "警告する",
     "webhooks": "Webhook",
     "wecom": "WeCom",
@@ -5154,7 +5153,6 @@
     "contact-to-upgrade": "試用版にアップグレードするには、ワークスペースの所有者に問い合わせてください。",
     "contact-us": "お問い合わせ",
     "current": "現在のプラン",
-    "description": "ここで購入した Bytebase ライセンスをアップロードして、プロフェッショナル/エンタープライズ機能のロックを解除できます。",
     "disabled-feature": "無効な機能",
     "enterprise-free-trial": "Enterprise の {{days}} 日間の無料トライアル",
     "expired": "期限切れ",
@@ -5173,24 +5171,18 @@
       "used-and-total-license": "割り当てられた/合計インスタンスライセンス",
       "used-and-total-user": "アクティブ/合計ユーザー制限"
     },
-    "overuse-modal": {
-      "description": "{{plan}} では使用できない機能を使用しています。通常どおり使用できるように、できるだけ早くアップグレードしてください："
-    },
-    "overuse-warning": "<neededPlan>{{neededPlan}}</neededPlan> は {{currentPlan}} で制限されます。通常どおり使用できるように、できるだけ早くアップグレードしてください。",
     "plan": {
       "enterprise": {
         "title": "エンタープライズ"
       },
       "free": {
-        "title": "コミュニティ"
+        "title": "無料"
       },
       "team": {
         "title": "プロ"
       },
       "try": "無料トライアルを開始する"
     },
-    "plan-compare": "異なるプラン間の機能を比較する",
-    "plan-features": "{{plan}} の機能",
     "purchase": {
       "accept-terms-prefix": "以下に同意します：",
       "and": "および",
@@ -5241,7 +5233,7 @@
       "update": "サブスクリプションを更新"
     },
     "request-n-days-trial": "{{days}} 日間のトライアルをリクエストします (クレジット カードは必要ありません)",
-    "require-subscription": "この機能は、{{requiredPlan}} のサブスクリプションが必要です。この機能のロックを解除するには、Bytebase ライセンスを購入してください。",
+    "require-subscription": "この機能には{{requiredPlan}}のサブスクリプションが必要です。",
     "required-plan-with-trial": "この機能は、{{requiredPlan}} のサブスクリプションが必要です。{{startTrial}} ",
     "trial-for-days": "{{days}} 日間の無料トライアルを開始できます。クレジット カードや前払いは必要ありません。",
     "trialing": "トライアル中",
@@ -5256,8 +5248,6 @@
         "title": "ライセンスが正常に更新されました"
       }
     },
-    "upgrade": "アップグレード",
-    "upgrade-now": "今すぐアップグレード",
     "upload-license": "ライセンスのアップロード",
     "usage": {
       "instance-count": {

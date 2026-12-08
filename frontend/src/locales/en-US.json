@@ -1078,7 +1078,6 @@
     "view": "View",
     "view-details": "View Details",
     "view-doc": "View doc",
-    "want-help": "Want help",
     "warning": "Warning",
     "webhooks": "Webhooks",
     "wecom": "WeCom",
@@ -5154,7 +5153,6 @@
     "contact-to-upgrade": "Contact your Workspace admin to upgrade the plan.",
     "contact-us": "Contact us",
     "current": "Current plan",
-    "description": "You can upload your Bytebase license to unlock pro/enterprise features.",
     "disabled-feature": "Disabled Feature",
     "enterprise-free-trial": "{{days}}-day free Enterprise trial",
     "expired": "expired",
@@ -5173,24 +5171,18 @@
       "used-and-total-license": "Assigned / Total Instance License",
       "used-and-total-user": "Active / Total User Limit"
     },
-    "overuse-modal": {
-      "description": "You are using features unavailable in the {{plan}}. Upgrade now to ensure continued access:"
-    },
-    "overuse-warning": "<neededPlan>{{neededPlan}}</neededPlan> on {{currentPlan}} will be restricted. Upgrade now to ensure continued access.",
     "plan": {
       "enterprise": {
         "title": "Enterprise"
       },
       "free": {
-        "title": "Community"
+        "title": "Free"
       },
       "team": {
         "title": "Pro"
       },
       "try": "Start free trial"
     },
-    "plan-compare": "Compare features between different plans",
-    "plan-features": "{{plan}} Features",
     "purchase": {
       "accept-terms-prefix": "I accept the",
       "and": "and",
@@ -5241,7 +5233,7 @@
       "update": "Update Subscription"
     },
     "request-n-days-trial": "Request a {{days}}-day trial (no credit card required)",
-    "require-subscription": "This feature requires a subscription to {{requiredPlan}}. Purchase a Bytebase license to unlock it.",
+    "require-subscription": "This feature requires a subscription to {{requiredPlan}}.",
     "required-plan-with-trial": "This feature requires {{requiredPlan}}. {{startTrial}}",
     "trial-for-days": "You can start a free trial for {{days}} days - no credit card required.",
     "trialing": "trialing",
@@ -5256,8 +5248,6 @@
         "title": "Successfully updated license"
       }
     },
-    "upgrade": "Upgrade",
-    "upgrade-now": "Upgrade Now",
     "upload-license": "Upload license",
     "usage": {
       "instance-count": {

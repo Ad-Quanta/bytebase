@@ -27,9 +27,9 @@ export function VersionMenuItem({ onCloseMenu }: { onCloseMenu: () => void }) {
       case PlanType.ENTERPRISE:
         return t("subscription.plan.enterprise.title");
       default:
-        return t("subscription.plan.free.title");
+        return serverInfo?.saas ? t("subscription.plan.free.title") : undefined;
     }
-  }, [currentPlan, t]);
+  }, [currentPlan, serverInfo?.saas, t]);
 
   const formattedVersion = useMemo(() => {
     if (version && version.split(".").length === 3) {
@@ -41,19 +41,21 @@ export function VersionMenuItem({ onCloseMenu }: { onCloseMenu: () => void }) {
   return (
     <>
       <div className="px-3 py-2">
-        <div className="mb-2 flex items-center gap-x-2">
-          {canManageSettings ? (
-            <RouterLink
-              to={{ name: SETTING_ROUTE_WORKSPACE_SUBSCRIPTION }}
-              className="cursor-pointer text-sm text-accent hover:underline"
-              onClick={onCloseMenu}
-            >
-              {planLabel}
-            </RouterLink>
-          ) : (
-            <span className="text-sm text-control-light">{planLabel}</span>
-          )}
-        </div>
+        {planLabel && (
+          <div className="mb-2 flex items-center gap-x-2">
+            {canManageSettings ? (
+              <RouterLink
+                to={{ name: SETTING_ROUTE_WORKSPACE_SUBSCRIPTION }}
+                className="cursor-pointer text-sm text-accent hover:underline"
+                onClick={onCloseMenu}
+              >
+                {planLabel}
+              </RouterLink>
+            ) : (
+              <span className="text-sm text-control-light">{planLabel}</span>
+            )}
+          </div>
+        )}
 
         {!serverInfo?.saas ? (
           <>

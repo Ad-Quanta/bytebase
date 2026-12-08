@@ -1078,7 +1078,6 @@
     "view": "Ver",
     "view-details": "Ver Detalles",
     "view-doc": "Ver doc",
-    "want-help": "¿Quiere ayuda?",
     "warning": "Advertencia",
     "webhooks": "Webhooks",
     "wecom": "WeCom",
@@ -5154,7 +5153,6 @@
     "contact-to-upgrade": "Contacta al administrador de tu espacio de trabajo para actualizar el plan.",
     "contact-us": "Contáctenos",
     "current": "Plan actual",
-    "description": "Puedes subir tu licencia Bytebase para desbloquear funciones de edición/empresa.",
     "disabled-feature": "Función deshabilitada",
     "enterprise-free-trial": "{{days}}-días de prueba gratuita para la empresa",
     "expired": "expirado",
@@ -5173,24 +5171,18 @@
       "used-and-total-license": "Licencia asignada / total",
       "used-and-total-user": "Límite de usuarios activos/totales"
     },
-    "overuse-modal": {
-      "description": "Está utilizando funciones no disponibles en {{plan}}. Actualice ahora para garantizar el acceso continuo:"
-    },
-    "overuse-warning": "<neededPlan>{{neededPlan}}</neededPlan> puede estar restringido en {{currentPlan}}, actualice ahora para asegurar un uso adecuado.",
     "plan": {
       "enterprise": {
         "title": "Empresarial"
       },
       "free": {
-        "title": "Comunitario"
+        "title": "Gratis"
       },
       "team": {
         "title": "Pro"
       },
       "try": "Empezar la prueba gratuita"
     },
-    "plan-compare": "Compara características entre los diferentes planes",
-    "plan-features": "{{plan}} función",
     "purchase": {
       "accept-terms-prefix": "Acepto los",
       "and": "y",
@@ -5241,7 +5233,7 @@
       "update": "Actualizar suscripción"
     },
     "request-n-days-trial": "Solicite una prueba de {{days}} días (no se requiere tarjeta de crédito)",
-    "require-subscription": "Esta función requiere una suscripción a {{requiredPlan}}. Compre una licencia de Bytebase para desbloquearla.",
+    "require-subscription": "Esta función requiere una suscripción a {{requiredPlan}}.",
     "required-plan-with-trial": "Esta función requiere {{requiredPlan}}. {{startTrial}}",
     "trial-for-days": "Puedes iniciar una prueba gratuita por {{days}} días - no se requiere tarjeta de crédito.",
     "trialing": "probando",
@@ -5256,8 +5248,6 @@
         "title": "Licencia actualizada con éxito"
       }
     },
-    "upgrade": "Actualizar",
-    "upgrade-now": "Actualizar ahora",
     "upload-license": "Subir licencia",
     "usage": {
       "instance-count": {

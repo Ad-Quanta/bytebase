@@ -1,6 +1,6 @@
-import { AlertCircle, ShoppingCart, Sparkles, Wrench, X } from "lucide-react";
+import { ShoppingCart, Wrench, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import {
   SETTING_ROUTE_WORKSPACE_GENERAL,
   SETTING_ROUTE_WORKSPACE_SUBSCRIPTION,
@@ -9,7 +9,6 @@ import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { resolveAnnouncementTheme } from "@/components/announcement-theme";
 import { RouterLink } from "@/components/RouterLink";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   usePlanFeature,
   useServerState,
@@ -21,7 +20,6 @@ import {
   EXTERNAL_URL_PRODUCT_INTRO,
   PRODUCT_INTRO_QUERY_KEY,
 } from "@/lib/productIntro";
-import { useAppStore } from "@/stores/app";
 import {
   PlanFeature,
   PlanType,
@@ -38,13 +36,6 @@ const planLabelKey: Partial<Record<PlanType, string>> = {
 
 function planTitleKey(plan: PlanType) {
   return `subscription.plan.${planLabelKey[plan] ?? "enterprise"}.title`;
-}
-
-function planFeatureFromKey(key: string): PlanFeature {
-  const feature = PlanFeature[key as keyof typeof PlanFeature];
-  return typeof feature === "number"
-    ? feature
-    : PlanFeature.FEATURE_UNSPECIFIED;
 }
 
 function BannerDismissButton({
@@ -199,126 +190,6 @@ function BannerAnnouncement() {
   );
 }
 
-function BannerUpgradeSubscription() {
-  const { t } = useTranslation();
-  const { serverInfo } = useServerState();
-  const { currentPlan } = useSubscriptionState();
-  const getMinimumRequiredPlan = useAppStore(
-    (state) => state.getMinimumRequiredPlan
-  );
-  const [showModal, setShowModal] = useState(false);
-  const unlicensedFeatures = serverInfo?.unlicensedFeatures ?? [];
-  const neededPlan = useMemo(() => {
-    let plan = PlanType.FREE;
-    for (const featureKey of unlicensedFeatures) {
-      const requiredPlan = getMinimumRequiredPlan(
-        planFeatureFromKey(featureKey)
-      );
-      if (requiredPlan > plan) {
-        plan = requiredPlan;
-      }
-    }
-    return plan;
-  }, [getMinimumRequiredPlan, unlicensedFeatures]);
-  const showBanner = unlicensedFeatures.length > 0 && neededPlan > currentPlan;
-  const currentPlanTitle = t(planTitleKey(currentPlan));
-  const neededPlanTitle = t(planTitleKey(neededPlan));
-  const neededPlanFeatures = t("subscription.plan-features", {
-    plan: neededPlanTitle,
-  });
-
-  const gotoSubscriptionPage = () => {
-    setShowModal(false);
-  };
-
-  if (!showBanner) return null;
-
-  return (
-    <>
-      <div className="overflow-clip bg-control-bg-hover">
-        <div className="bb-banner-scroll min-h-10 w-full">
-          <div className="mx-auto flex min-h-10 w-full flex-row flex-wrap items-center justify-start gap-x-2 gap-y-1 px-3 py-2 text-sm leading-5 sm:justify-center sm:py-1">
-            <div className="flex min-w-0 max-w-full flex-[0_1_auto] flex-row items-start sm:items-center">
-              <AlertCircle className="mt-0.5 mr-1 h-auto w-5 shrink-0 text-main sm:mt-0" />
-              <span data-label="bb-upgrade-banner-message" className="min-w-0">
-                <Trans
-                  t={t}
-                  i18nKey="subscription.overuse-warning"
-                  values={{
-                    currentPlan: currentPlanTitle,
-                    neededPlan: neededPlanFeatures,
-                  }}
-                  components={{
-                    neededPlan: (
-                      <Button
-                        type="button"
-                        appearance="link"
-                        size="md"
-                        className="mr-1 h-auto p-0 whitespace-nowrap text-sm text-main underline hover:opacity-60"
-                        onClick={() => setShowModal(true)}
-                      >
-                        {neededPlanFeatures}
-                      </Button>
-                    ),
-                  }}
-                />
-              </span>
-            </div>
-            <div className="shrink-0">
-              <RouterLink
-                to={{ name: SETTING_ROUTE_WORKSPACE_SUBSCRIPTION }}
-                className={buttonVariants({ size: "sm" })}
-                onClick={gotoSubscriptionPage}
-              >
-                <Sparkles className="h-auto w-4" />
-                {t("subscription.upgrade")}
-              </RouterLink>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <Dialog open={showModal} onOpenChange={setShowModal}>
-        <DialogContent className="max-w-lg">
-          <div>
-            <DialogTitle className="mb-4 text-base font-medium">
-              {t("subscription.upgrade-now")}?
-            </DialogTitle>
-            <p>
-              {t("subscription.overuse-modal.description", {
-                plan: currentPlanTitle,
-              })}
-            </p>
-            <div className="my-2 pl-4">
-              <ul className="list-inside list-disc">
-                {unlicensedFeatures.map((featureKey) => {
-                  const feature = planFeatureFromKey(featureKey);
-                  const requiredPlan = getMinimumRequiredPlan(feature);
-                  return (
-                    <li key={featureKey}>
-                      {t(`dynamic.subscription.features.${featureKey}.title`)} (
-                      {t(planTitleKey(requiredPlan))})
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-            <div className="mt-3 mb-4 w-full">
-              <RouterLink
-                to={{ name: SETTING_ROUTE_WORKSPACE_SUBSCRIPTION }}
-                className={buttonVariants({ className: "w-full" })}
-                onClick={gotoSubscriptionPage}
-              >
-                {t("subscription.upgrade-now")}
-              </RouterLink>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
-
 export function BannersWrapper() {
   const { needConfigureExternalUrl } = useServerState();
   const { currentPlan, daysBeforeExpire, isExpired, isTrialing } =
@@ -333,7 +204,6 @@ export function BannersWrapper() {
 
   return (
     <>
-      <BannerUpgradeSubscription />
       {shouldShowSubscriptionBanner ? <BannerSubscription /> : null}
       {shouldShowExternalUrlBanner ? <BannerExternalUrl /> : null}
       <BannerAnnouncement />

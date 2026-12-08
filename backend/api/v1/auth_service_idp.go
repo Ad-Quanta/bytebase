@@ -103,13 +103,8 @@ func (s *AuthService) getOrCreateUserWithIDP(ctx context.Context, request *v1pb.
 				return nil, err
 			}
 
-			// We will only block new create creation and still allow SSO login from existing users.
-			featurePlan := v1pb.PlanFeature_FEATURE_ENTERPRISE_SSO
-			if idp.Type == storepb.IdentityProviderType_OAUTH2 && googleGitHubDomains[idp.Domain] {
-				featurePlan = v1pb.PlanFeature_FEATURE_GOOGLE_AND_GITHUB_SSO
-			}
-			if err := s.licenseService.IsFeatureEnabled(ctx, workspaceID, featurePlan); err != nil {
-				return nil, connect.NewError(connect.CodePermissionDenied, err)
+			if err := checkIdentityProviderFeature(ctx, s.licenseService, workspaceID, v1pb.IdentityProviderType(idp.Type), idp.Domain); err != nil {
+				return nil, err
 			}
 
 			if err := userCountGuard(ctx, s.store, s.licenseService, workspaceID, nil, s.profile.SaaS); err != nil {

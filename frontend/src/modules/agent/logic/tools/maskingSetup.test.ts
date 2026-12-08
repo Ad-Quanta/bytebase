@@ -365,7 +365,7 @@ describe("getMaskingSetup", () => {
   });
 
   test.each([
-    [PlanType.FREE, "Community"],
+    [PlanType.FREE, "Free"],
     [PlanType.TEAM, "Pro"],
   ])(
     "names the current plan and required plan for unavailable masking on %s",
@@ -425,7 +425,7 @@ describe("getMaskingSetup", () => {
     );
   });
 
-  test("recognizes expiration after the server falls back to the Community plan", async () => {
+  test("recognizes expiration after the server falls back to the free plan", async () => {
     mocks.state.subscription = create(SubscriptionSchema, {
       plan: PlanType.FREE,
       expiresTime: { seconds: BigInt(Math.floor(Date.now() / 1000) - 60) },

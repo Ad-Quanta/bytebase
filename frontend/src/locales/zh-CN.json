@@ -1078,7 +1078,6 @@
     "view": "查看",
     "view-details": "查看详情",
     "view-doc": "查看文档",
-    "want-help": "需要帮助",
     "warning": "警告",
     "webhooks": "Webhook",
     "wecom": "企业微信",
@@ -5154,7 +5153,6 @@
     "contact-to-upgrade": "请联系工作空间所有者来升级到试用版。",
     "contact-us": "联系我们",
     "current": "当前版本",
-    "description": "您可以在这里上传您购买的 Bytebase 证书来解锁专业版/企业版功能。",
     "disabled-feature": "禁用功能",
     "enterprise-free-trial": "企业版 {{days}} 天免费试用",
     "expired": "已过期",
@@ -5173,24 +5171,18 @@
       "used-and-total-license": "已分配 / 总实例证书",
       "used-and-total-user": "活跃/总用户限制"
     },
-    "overuse-modal": {
-      "description": "您正在使用{{plan}}不可用的功能。请尽快升级以确保正常使用："
-    },
-    "overuse-warning": "<neededPlan>{{neededPlan}}</neededPlan>在{{currentPlan}}将会受限，请尽快升级以确保正常使用。",
     "plan": {
       "enterprise": {
         "title": "企业版"
       },
       "free": {
-        "title": "社区版"
+        "title": "免费"
       },
       "team": {
         "title": "专业版"
       },
       "try": "免费试用"
     },
-    "plan-compare": "比较不同版本的功能，寻找适合您的方案",
-    "plan-features": "{{plan}}功能",
     "purchase": {
       "accept-terms-prefix": "我接受",
       "and": "和",
@@ -5241,7 +5233,7 @@
       "update": "更新订阅"
     },
     "request-n-days-trial": "申请 {{days}} 天试用 (无需信用卡)",
-    "require-subscription": "这个功能需要{{requiredPlan}}订阅，请购买 Bytebase 证书来解锁该功能。",
+    "require-subscription": "此功能需要{{requiredPlan}}订阅。",
     "required-plan-with-trial": "这个功能需要{{requiredPlan}}订阅，{{startTrial}}",
     "trial-for-days": "您可以开启 {{days}} 天的免费试用 - 无需任何信用卡或预付费。",
     "trialing": "试用期",
@@ -5256,8 +5248,6 @@
         "title": "证书更新成功"
       }
     },
-    "upgrade": "升级",
-    "upgrade-now": "现在升级",
     "upload-license": "上传证书",
     "usage": {
       "instance-count": {

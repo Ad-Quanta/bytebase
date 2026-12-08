@@ -13,8 +13,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { router } from "@/app/router";
 import { WORKSPACE_ROUTE_IDENTITY_PROVIDER_DETAIL } from "@/app/router/handles";
-import { FeatureAttention } from "@/components/FeatureAttention";
-import { FeatureBadge } from "@/components/FeatureBadge";
 import { LearnMoreLink } from "@/components/LearnMoreLink";
 import { PermissionGuard } from "@/components/PermissionGuard";
 import {
@@ -993,20 +991,28 @@ function getTemplateList(hasEnterpriseSSOFeature: boolean): OAuth2Template[] {
   ];
 }
 
-const PROVIDER_TYPE_LIST = [
+const PROVIDER_TYPE_LIST: {
+  type: IdentityProviderType;
+  feature?: PlanFeature;
+}[] = [
   {
     type: IdentityProviderType.OAUTH2,
     feature: PlanFeature.FEATURE_GOOGLE_AND_GITHUB_SSO,
   },
   {
     type: IdentityProviderType.OIDC,
-    feature: PlanFeature.FEATURE_ENTERPRISE_SSO,
   },
   {
     type: IdentityProviderType.LDAP,
     feature: PlanFeature.FEATURE_ENTERPRISE_SSO,
   },
 ];
+
+function isProviderTypeAvailable({
+  feature,
+}: (typeof PROVIDER_TYPE_LIST)[number]) {
+  return feature === undefined || useAppStore.getState().hasFeature(feature);
+}
 
 function getProviderIcon(type: IdentityProviderType) {
   switch (type) {
@@ -1041,7 +1047,9 @@ function CreateWizardDrawer({
 
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedType, setSelectedType] = useState<IdentityProviderType>(
-    IdentityProviderType.OAUTH2
+    () =>
+      PROVIDER_TYPE_LIST.find(isProviderTypeAvailable)?.type ??
+      IdentityProviderType.OIDC
   );
   const [selectedTemplate, setSelectedTemplate] =
     useState<OAuth2Template | null>(null);
@@ -1085,7 +1093,7 @@ function CreateWizardDrawer({
   // Initialize with first template on mount
   useEffect(() => {
     const first = templateList[0];
-    if (first) {
+    if (first && selectedType === IdentityProviderType.OAUTH2) {
       applyTemplate(first);
     }
   }, []);
@@ -1415,19 +1423,14 @@ function CreateWizardDrawer({
                       const item = PROVIDER_TYPE_LIST.find(
                         (item) => String(item.type) === value
                       );
-                      if (
-                        item &&
-                        useAppStore.getState().hasFeature(item.feature)
-                      ) {
+                      if (item && isProviderTypeAvailable(item)) {
                         handleTypeChange(item.type);
                       }
                     }}
                   >
                     {PROVIDER_TYPE_LIST.map((item) => {
                       const Icon = getProviderIcon(item.type);
-                      const hasFeature = useAppStore
-                        .getState()
-                        .hasFeature(item.feature);
+                      const hasFeature = isProviderTypeAvailable(item);
                       return (
                         <div
                           key={item.type}
@@ -1693,9 +1696,6 @@ export function IDPsPage() {
   const [ready, setReady] = useState(false);
   const [showCreateDrawer, setShowCreateDrawer] = useState(false);
 
-  const hasSSOFeature = useAppStore((s) =>
-    s.hasFeature(PlanFeature.FEATURE_GOOGLE_AND_GITHUB_SSO)
-  );
   const canCreate = hasWorkspacePermissionV2("bb.identityProviders.create");
 
   useEffect(() => {
@@ -1705,7 +1705,6 @@ export function IDPsPage() {
   }, [listIdentityProviders]);
 
   const handleCreateSSO = () => {
-    if (!hasSSOFeature) return;
     setShowCreateDrawer(true);
   };
 
@@ -1730,8 +1729,6 @@ export function IDPsPage() {
 
   return (
     <WorkspacePageLayout className="gap-y-4">
-      <FeatureAttention feature={PlanFeature.FEATURE_GOOGLE_AND_GITHUB_SSO} />
-
       <WorkspacePageInfo
         description={
           <>
@@ -1744,12 +1741,7 @@ export function IDPsPage() {
       <WorkspacePageToolbar align="end">
         <PermissionGuard permissions={["bb.identityProviders.create"]}>
           <Button disabled={!canCreate} onClick={handleCreateSSO}>
-            <FeatureBadge
-              feature={PlanFeature.FEATURE_GOOGLE_AND_GITHUB_SSO}
-              clickable={false}
-              className="inline-flex text-accent-text"
-              fallback={<Plus className="size-4" />}
-            />
+            <Plus className="size-4" />
             {t("common.create")}
           </Button>
         </PermissionGuard>

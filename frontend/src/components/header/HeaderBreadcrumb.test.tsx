@@ -67,6 +67,7 @@ vi.mock("@/hooks/useAppState", () => ({
   useRecentVisit: () => ({
     record: mocks.record,
   }),
+  useServerInfo: () => ({ saas: false }),
   useSubscription: () => ({
     subscription: undefined,
   }),

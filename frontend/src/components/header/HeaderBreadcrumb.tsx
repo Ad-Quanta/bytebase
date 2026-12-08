@@ -25,6 +25,7 @@ import {
 import {
   useProject,
   useRecentVisit,
+  useServerInfo,
   useSubscription,
   useSwitchWorkspace,
   useWorkspace,
@@ -57,11 +58,12 @@ export type HeaderBreadcrumbProps = {
 
 function planLabel(
   t: (key: string) => string,
-  plan: PlanType
+  plan: PlanType,
+  isSaaSMode: boolean
 ): string | undefined {
   switch (plan) {
     case PlanType.FREE:
-      return t("subscription.plan.free.title");
+      return isSaaSMode ? t("subscription.plan.free.title") : undefined;
     case PlanType.TEAM:
       return t("subscription.plan.team.title");
     case PlanType.ENTERPRISE:
@@ -99,8 +101,9 @@ export function WorkspaceSegment({
   const workspaceList = useWorkspaceList();
   const currentWorkspaceName = workspace?.name ?? "";
   const { subscription } = useSubscription();
+  const serverInfo = useServerInfo();
   const currentPlan = subscription?.plan ?? PlanType.FREE;
-  const label = planLabel(t, currentPlan);
+  const label = planLabel(t, currentPlan, serverInfo?.saas === true);
   const hasMultiple = workspaceList.length > 1;
   const switchWorkspace = useSwitchWorkspace();
   const [open, setOpen] = useState(false);

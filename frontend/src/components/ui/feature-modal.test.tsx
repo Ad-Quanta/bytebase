@@ -181,6 +181,7 @@ beforeEach(async () => {
       selector({
         instanceMissingLicense: () => mocks.instanceMissingLicense,
         getMinimumRequiredPlan: () => mocks.requiredPlan,
+        isSaaSMode: () => true,
       })
   );
   mocks.hasWorkspacePermissionV2.mockReturnValue(true);
@@ -188,6 +189,37 @@ beforeEach(async () => {
 });
 
 describe("FeatureModal", () => {
+  test("keeps the requirement and dismiss action without offering a trial on self-hosted deployments", () => {
+    mocks.useAppStore.mockImplementation(
+      (selector: (state: Record<string, unknown>) => unknown) =>
+        selector({
+          instanceMissingLicense: () => false,
+          getMinimumRequiredPlan: () => 3,
+          isSaaSMode: () => false,
+        })
+    );
+    mocks.useSubscriptionState.mockReturnValue({
+      canStartTrial: true,
+      showTrial: true,
+      startTrial: mocks.startTrial,
+      trialingDays: 14,
+    });
+    const { container, render, unmount } = renderIntoContainer(
+      <FeatureModal
+        open
+        feature={1}
+        onOpenChange={() => {}}
+      />
+    );
+
+    render();
+
+    expect(container.textContent).toContain("subscription.require-subscription");
+    expect(container.textContent).toContain("common.ok");
+    expect(container.textContent).not.toContain("trial");
+    unmount();
+  });
+
   test("renders nothing when feature is undefined", () => {
     const { container, render, unmount } = renderIntoContainer(
       <FeatureModal open feature={undefined} onOpenChange={() => {}} />

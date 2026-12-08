@@ -112,6 +112,7 @@ beforeEach(async () => {
   });
   mocks.useServerState.mockReset();
   mocks.useServerState.mockReturnValue({
+    isSaaSMode: true,
     totalInstanceCount: 0,
     activatedInstanceCount: 0,
   });
@@ -135,6 +136,24 @@ beforeEach(async () => {
 });
 
 describe("FeatureAttention", () => {
+  test("shows the plan requirement without a trial offer on self-hosted deployments", () => {
+    mocks.useServerState.mockReturnValue({
+      isSaaSMode: false,
+      totalInstanceCount: 0,
+      activatedInstanceCount: 0,
+    });
+    const { container, render, unmount } = renderIntoContainer(
+      <FeatureAttention feature={PlanFeature.FEATURE_DATA_MASKING} />
+    );
+
+    render();
+
+    expect(container.textContent).toContain("subscription.require-subscription");
+    expect(container.textContent).not.toContain("trial");
+    expect(container.querySelector("button")).toBeNull();
+    unmount();
+  });
+
   test("renders the JIT feature title and description from dynamic i18n", () => {
     mocks.useTranslation.mockReturnValue({
       t: (key: string) => translateFromDynamicEn(key),

@@ -36,7 +36,8 @@ export function FeatureAttention({
   const { t } = useTranslation();
   const { canStartTrial, isTrialing, startTrial, trialingDays } =
     useSubscriptionState();
-  const { totalInstanceCount, activatedInstanceCount } = useServerState();
+  const { isSaaSMode, totalInstanceCount, activatedInstanceCount } =
+    useServerState();
   const [showInstanceAssignment, setShowInstanceAssignment] = useState(false);
   const [startingTrial, setStartingTrial] = useState(false);
   const [trialRejected, setTrialRejected] = useState(false);
@@ -77,20 +78,28 @@ export function FeatureAttention({
   // description.
   let requirementText: string;
   if (!hasFeature) {
-    const startTrial = isTrialing
-      ? ""
-      : t("subscription.trial-for-days", {
-          days: trialingDays,
-        });
-    requirementText =
-      requiredPlan === PlanType.FREE && featureIncludedInPlan
-        ? startTrial
-        : t("subscription.required-plan-with-trial", {
-            requiredPlan: t(
-              `subscription.plan.${PlanType[requiredPlan].toLowerCase()}.title`
-            ),
-            startTrial,
-          });
+    const requiredPlanLabel = t(
+      `subscription.plan.${PlanType[requiredPlan].toLowerCase()}.title`
+    );
+    if (isSaaSMode) {
+      const startTrial = isTrialing
+        ? ""
+        : t("subscription.trial-for-days", { days: trialingDays });
+      requirementText =
+        requiredPlan === PlanType.FREE && featureIncludedInPlan
+          ? startTrial
+          : t("subscription.required-plan-with-trial", {
+              requiredPlan: requiredPlanLabel,
+              startTrial,
+            });
+    } else {
+      requirementText =
+        requiredPlan === PlanType.FREE
+          ? t("subscription.disabled-feature")
+          : t("subscription.require-subscription", {
+              requiredPlan: requiredPlanLabel,
+            });
+    }
   } else {
     requirementText = t(
       "subscription.instance-assignment.missing-license-attention"
@@ -102,14 +111,14 @@ export function FeatureAttention({
   const canManageSubscription = hasWorkspacePermissionV2(
     "bb.subscription.manage"
   );
-  const canOfferTrial = canStartTrial && !trialRejected;
+  const canOfferTrial = isSaaSMode && canStartTrial && !trialRejected;
   const hasPermission = canOfferTrial
     ? canManageSubscription
     : canManageSettings || (trialRejected && canManageSubscription);
 
   let actionText = "";
   if (hasPermission) {
-    if (!hasFeature) {
+    if (!hasFeature && isSaaSMode) {
       actionText = canOfferTrial
         ? t("subscription.plan.try")
         : trialRejected
@@ -120,6 +129,7 @@ export function FeatureAttention({
                 days: trialingDays,
               });
     } else if (
+      hasFeature &&
       !hasUnifiedInstanceLicense &&
       hasWorkspacePermissionV2("bb.instances.update")
     ) {

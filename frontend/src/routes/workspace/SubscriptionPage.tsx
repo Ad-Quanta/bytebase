@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { subscriptionServiceClientConnect } from "@/api";
 import { silentContextKey } from "@/api/context-key";
 import { InstanceAssignmentSheet } from "@/components/InstanceAssignmentSheet";
-import { LearnMoreLink } from "@/components/LearnMoreLink";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormField, FormFieldGroup, FormLabel } from "@/components/ui/form";
@@ -197,7 +196,7 @@ export function SubscriptionPage({
         )}
 
         {/* Free trial */}
-        {showTrial && allowManage && (
+        {isSaaSMode && showTrial && allowManage && (
           <div className="flex flex-col text-left">
             <div className="text-main">{t("subscription.try-for-free")}</div>
             <div className="mt-1">
@@ -211,7 +210,7 @@ export function SubscriptionPage({
         )}
 
         {/* Inquire enterprise */}
-        {isTrialing && planType === "ENTERPRISE" && (
+        {isSaaSMode && isTrialing && planType === "ENTERPRISE" && (
           <div className="flex flex-col text-left">
             <div className="text-main">
               {t("subscription.inquire-enterprise-plan")}
@@ -323,25 +322,7 @@ export function SubscriptionPage({
       {/* Self-hosted: Upload license */}
       {!isSaaSMode && isSelfHostLicense && (
         <FormFieldGroup className="mt-4">
-          <FormField
-            title={t("subscription.upload-license")}
-            description={
-              <>
-                {t("subscription.description")} {t("subscription.plan-compare")}{" "}
-                <LearnMoreLink href="https://www.bytebase.com/pricing?source=console" />
-                {showTrial && allowManage && (
-                  <Button
-                    appearance="link"
-                    size="sm"
-                    className="ml-1"
-                    onClick={onRequireEnterprise}
-                  >
-                    {t("subscription.plan.try")}
-                  </Button>
-                )}
-              </>
-            }
-          >
+          <FormField title={t("subscription.upload-license")}>
             <FormLabel htmlFor="subscription-license" className="sr-only">
               {t("subscription.upload-license")}
             </FormLabel>

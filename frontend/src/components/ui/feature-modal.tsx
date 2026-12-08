@@ -41,10 +41,8 @@ const planLabel: Record<number, string> = {
 
 /**
  * Subscription paywall dialog shown when the current plan doesn't include
- * a requested feature. Three copy variants:
- *  - Instance missing license → lock icon, "assign license" CTA.
- *  - Required plan above FREE → plan name + trial or contact-admin line.
- *  - Required plan equals FREE → trial-for-days line.
+ * a requested feature.
+ * Self-hosted deployments show the requirement without a trial offer.
  */
 export function FeatureModal({
   open,
@@ -71,6 +69,7 @@ export function FeatureModal({
   const requiredPlan = useAppStore((state) =>
     state.getMinimumRequiredPlan(resolvedFeature)
   );
+  const isSaaSMode = useAppStore((state) => state.isSaaSMode());
 
   useEffect(() => {
     const isOpen = open && !!feature;
@@ -97,10 +96,11 @@ export function FeatureModal({
   const close = () => onOpenChange(false);
 
   const canOfferTrial =
-    canStartTrial && !instanceMissingLicense && !trialRejected;
+    isSaaSMode && canStartTrial && !instanceMissingLicense && !trialRejected;
   const hasPermission = canOfferTrial
     ? canManageSubscription
     : canManageSettings || (trialRejected && canManageSubscription);
+  const canShowAction = hasPermission && (isSaaSMode || instanceMissingLicense);
 
   const confirmLabel = instanceMissingLicense
     ? t("subscription.instance-assignment.assign-license")
@@ -139,9 +139,27 @@ export function FeatureModal({
   const requiredPlanLabel = t(
     `subscription.plan.${planLabel[requiredPlan] ?? "enterprise"}.title`
   );
-  const startTrialLabel = hasPermission
-    ? t("subscription.trial-for-days", { days: trialingDays })
-    : t("subscription.contact-to-upgrade");
+  let requirement = "";
+  if (instanceMissingLicense) {
+    requirement = t(
+      "subscription.instance-assignment.missing-license-attention"
+    );
+  } else if (isSaaSMode) {
+    const trialOffer = t("subscription.trial-for-days", { days: trialingDays });
+    requirement =
+      requiredPlan === PlanType.FREE
+        ? trialOffer
+        : t("subscription.required-plan-with-trial", {
+            requiredPlan: requiredPlanLabel,
+            startTrial: hasPermission
+              ? trialOffer
+              : t("subscription.contact-to-upgrade"),
+          });
+  } else if (requiredPlan !== PlanType.FREE) {
+    requirement = t("subscription.require-subscription", {
+      requiredPlan: requiredPlanLabel,
+    });
+  }
 
   return (
     <Dialog
@@ -185,25 +203,12 @@ export function FeatureModal({
             </p>
           </div>
 
-          <div className="mt-3">
-            <p className="whitespace-pre-wrap">
-              {instanceMissingLicense
-                ? t(
-                    "subscription.instance-assignment.missing-license-attention"
-                  )
-                : requiredPlan !== PlanType.FREE
-                  ? t("subscription.required-plan-with-trial", {
-                      requiredPlan: requiredPlanLabel,
-                      startTrial: startTrialLabel,
-                    })
-                  : t("subscription.trial-for-days", {
-                      days: trialingDays,
-                    })}
-            </p>
-          </div>
+          {requirement && (
+            <p className="mt-3 whitespace-pre-wrap">{requirement}</p>
+          )}
 
           <div className="mt-7 flex justify-end gap-x-2">
-            {!hasPermission ? (
+            {!canShowAction ? (
               <Button variant="default" onClick={close}>
                 {t("common.ok")}
               </Button>

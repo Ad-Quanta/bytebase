@@ -1,4 +1,4 @@
-import { CircleDot, Ellipsis, Menu, MessagesSquare } from "lucide-react";
+import { CircleDot, Ellipsis, Menu } from "lucide-react";
 import { useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from "uuid";
@@ -16,10 +16,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useRecentVisit, useSubscription } from "@/hooks/useAppState";
+import { useRecentVisit } from "@/hooks/useAppState";
 import { cn } from "@/lib/utils";
 import { AgentHelpButton } from "@/modules/agent/components/AgentHelpButton";
-import { PlanType } from "@/types/proto-es/v1/subscription_service_pb";
 import { STORAGE_KEY_MY_ISSUES_TAB } from "@/utils/storage-keys";
 import { HeaderBreadcrumb } from "./HeaderBreadcrumb";
 import { ProfileMenuTrigger } from "./ProfileMenuTrigger";
@@ -48,9 +47,7 @@ export function DashboardHeader({
 }: DashboardHeaderProps) {
   const { t } = useTranslation();
   const { record } = useRecentVisit();
-  const { subscription } = useSubscription();
   const navigate = useNavigate();
-  const currentPlan = subscription?.plan ?? PlanType.FREE;
   const windowWidth = useSyncExternalStore(
     subscribeToViewport,
     getWindowWidth,
@@ -74,10 +71,6 @@ export function DashboardHeader({
     record(myIssueHref);
     localStorage.setItem(STORAGE_KEY_MY_ISSUES_TAB, uuidv4());
     void navigate.push({ name: WORKSPACE_ROUTE_MY_ISSUES });
-  };
-
-  const openHelp = () => {
-    window.open("https://docs.bytebase.com/faq#how-to-reach-us", "_blank");
   };
 
   return (
@@ -136,20 +129,6 @@ export function DashboardHeader({
           {t("agent.self")}
         </AgentHelpButton>
 
-        {currentPlan === PlanType.FREE && !useActionOverflow ? (
-          <Button
-            size="sm"
-            appearance="outline"
-            aria-label={t("common.want-help")}
-            title={t("common.want-help")}
-            className="border-success text-success hover:bg-success/10"
-            onClick={openHelp}
-          >
-            <MessagesSquare className="h-4 w-4" />
-            {isLargeLabelVisible ? <span>{t("common.want-help")}</span> : null}
-          </Button>
-        ) : null}
-
         <SQLEditorButton
           size="sm"
           appearance="outline"
@@ -182,12 +161,6 @@ export function DashboardHeader({
                 <CircleDot className="size-4" />
                 {t("issue.my-issues")}
               </DropdownMenuItem>
-              {currentPlan === PlanType.FREE ? (
-                <DropdownMenuItem onClick={openHelp}>
-                  <MessagesSquare className="size-4" />
-                  {t("common.want-help")}
-                </DropdownMenuItem>
-              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
