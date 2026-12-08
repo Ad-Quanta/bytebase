@@ -2608,6 +2608,32 @@ describe("useAppStore", () => {
     );
   });
 
+  test("applies the self-hosted free instance limits and masking entitlement", () => {
+    const store = createAppStore();
+    store.setState({
+      serverInfo: createProto(ActuatorInfoSchema, { saas: false }),
+      subscription: createProto(SubscriptionSchema, { plan: PlanType.FREE }),
+    });
+
+    expect(store.getState().instanceCountLimit()).toBe(Number.MAX_VALUE);
+    expect(store.getState().instanceLicenseCount()).toBe(Number.MAX_VALUE);
+    expect(
+      store.getState().hasInstanceFeature(PlanFeature.FEATURE_DATA_MASKING)
+    ).toBe(true);
+    expect(
+      store.getState().hasFeature(PlanFeature.FEATURE_DATA_CLASSIFICATION)
+    ).toBe(false);
+
+    store.setState({
+      serverInfo: createProto(ActuatorInfoSchema, { saas: true }),
+    });
+    expect(store.getState().instanceCountLimit()).toBe(10);
+    expect(store.getState().instanceLicenseCount()).toBe(0);
+    expect(
+      store.getState().hasInstanceFeature(PlanFeature.FEATURE_DATA_MASKING)
+    ).toBe(false);
+  });
+
   test("derives subscription limits and feature state", () => {
     const store = createAppStore();
     store.setState({

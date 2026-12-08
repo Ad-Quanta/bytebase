@@ -46,7 +46,10 @@ import { MobileSidebarSwitchers } from "@/components/header/HeaderBreadcrumb";
 import { RouterLink } from "@/components/RouterLink";
 import { Button } from "@/components/ui/button";
 import { useIsSaaSMode } from "@/hooks/useAppState";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import { cn } from "@/lib/utils";
+
+import { PlanFeature } from "@/types/proto-es/v1/subscription_service_pb";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -83,6 +86,24 @@ function getItemClass(item: SidebarItem, currentRouteName: string): string[] {
 
 function useSidebarItems(): SidebarItem[] {
   const { t } = useTranslation();
+  const showGroups = useFeatureEntryVisible(PlanFeature.FEATURE_USER_GROUPS);
+  const showCustomRoles = useFeatureEntryVisible(
+    PlanFeature.FEATURE_CUSTOM_ROLES
+  );
+  const showAuditLog = useFeatureEntryVisible(PlanFeature.FEATURE_AUDIT_LOG);
+  const showRiskAssessment = useFeatureEntryVisible(
+    PlanFeature.FEATURE_RISK_ASSESSMENT
+  );
+  const showCustomApproval = useFeatureEntryVisible(
+    PlanFeature.FEATURE_APPROVAL_WORKFLOW
+  );
+  const showMasking = useFeatureEntryVisible(PlanFeature.FEATURE_DATA_MASKING);
+  const showClassification = useFeatureEntryVisible(
+    PlanFeature.FEATURE_DATA_CLASSIFICATION
+  );
+  const showExportDestinations = useFeatureEntryVisible(
+    PlanFeature.FEATURE_SHAREPOINT_EXPORT
+  );
   const isSaaSMode = useIsSaaSMode();
 
   return useMemo(
@@ -153,11 +174,13 @@ function useSidebarItems(): SidebarItem[] {
             title: t("settings.members.groups.self"),
             name: WORKSPACE_ROUTE_GROUPS,
             type: "route",
+            hide: !showGroups,
           },
           {
             title: t("settings.sidebar.custom-roles"),
             name: WORKSPACE_ROUTE_ROLES,
             type: "route",
+            hide: !showCustomRoles,
           },
           {
             title: t("settings.sidebar.sso"),
@@ -168,6 +191,7 @@ function useSidebarItems(): SidebarItem[] {
             title: t("settings.sidebar.audit-log"),
             name: WORKSPACE_ROUTE_AUDIT_LOG,
             type: "route",
+            hide: !showAuditLog,
           },
         ],
       },
@@ -185,11 +209,13 @@ function useSidebarItems(): SidebarItem[] {
             title: t("custom-approval.risk.self"),
             name: WORKSPACE_ROUTE_RISK_ASSESSMENT,
             type: "route",
+            hide: !showRiskAssessment,
           },
           {
             title: t("custom-approval.self"),
             name: WORKSPACE_ROUTE_CUSTOM_APPROVAL,
             type: "route",
+            hide: !showCustomApproval,
           },
         ],
       },
@@ -202,16 +228,19 @@ function useSidebarItems(): SidebarItem[] {
             title: t("settings.sensitive-data.semantic-types.self"),
             name: WORKSPACE_ROUTE_SEMANTIC_TYPES,
             type: "route",
+            hide: !showMasking,
           },
           {
             title: t("settings.sidebar.data-classification"),
             name: WORKSPACE_ROUTE_DATA_CLASSIFICATION,
             type: "route",
+            hide: !showClassification,
           },
           {
             title: t("settings.sidebar.global-masking"),
             name: WORKSPACE_ROUTE_GLOBAL_MASKING,
             type: "route",
+            hide: !showMasking,
           },
         ],
       },
@@ -234,6 +263,7 @@ function useSidebarItems(): SidebarItem[] {
             title: t("settings.sidebar.export-destinations"),
             name: WORKSPACE_ROUTE_EXPORT_DESTINATIONS,
             type: "route",
+            hide: !showExportDestinations,
           },
         ],
       },
@@ -255,7 +285,18 @@ function useSidebarItems(): SidebarItem[] {
         ],
       },
     ],
-    [t, isSaaSMode]
+    [
+      t,
+      isSaaSMode,
+      showGroups,
+      showCustomRoles,
+      showAuditLog,
+      showRiskAssessment,
+      showCustomApproval,
+      showMasking,
+      showClassification,
+      showExportDestinations,
+    ]
   );
 }
 

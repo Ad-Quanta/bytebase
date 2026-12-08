@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { FeatureBadge } from "@/components/FeatureBadge";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import {
   PermissionGuard,
   usePermissionCheck,
@@ -198,83 +199,87 @@ export const BrandingSection = forwardRef<SectionHandle, BrandingSectionProps>(
             </FormField>
 
             {/* Logo */}
-            <FormField
-              title={
-                <span className="flex items-center gap-x-2">
-                  {t("settings.general.workspace.logo")}
-                  <FeatureBadge
-                    feature={PlanFeature.FEATURE_CUSTOM_LOGO}
-                    clickable
-                  />
-                </span>
-              }
-              description={t("settings.general.workspace.logo-aspect")}
-            >
-              <div>
-                <div
-                  className={`flex justify-center border-2 border-control-border border-dashed rounded-xs relative h-48 transition-all ${
-                    dropActive ? "bg-control-bg-hover opacity-100" : ""
-                  } ${uploadDisabled ? "cursor-not-allowed" : "cursor-pointer hover:bg-control-bg"}`}
-                  onClick={() => {
-                    if (!uploadDisabled) fileInputRef.current?.click();
-                  }}
-                  onDrop={handleDrop}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDragEnter={() => setDropActive(true)}
-                  onDragLeave={() => setDropActive(false)}
-                >
-                  {/* Logo preview */}
+            <FeatureEntry feature={PlanFeature.FEATURE_CUSTOM_LOGO}>
+              <FormField
+                title={
+                  <span className="flex items-center gap-x-2">
+                    {t("settings.general.workspace.logo")}
+                    <FeatureBadge
+                      feature={PlanFeature.FEATURE_CUSTOM_LOGO}
+                      clickable
+                    />
+                  </span>
+                }
+                description={t("settings.general.workspace.logo-aspect")}
+              >
+                <div>
                   <div
-                    className="w-full bg-no-repeat bg-contain bg-center rounded-sm pointer-events-none m-4"
-                    style={{
-                      backgroundImage: logoUrl ? `url(${logoUrl})` : undefined,
+                    className={`flex justify-center border-2 border-control-border border-dashed rounded-xs relative h-48 transition-all ${
+                      dropActive ? "bg-control-bg-hover opacity-100" : ""
+                    } ${uploadDisabled ? "cursor-not-allowed" : "cursor-pointer hover:bg-control-bg"}`}
+                    onClick={() => {
+                      if (!uploadDisabled) fileInputRef.current?.click();
                     }}
-                  />
-                  {/* Upload overlay */}
-                  <div
-                    className={`flex flex-col gap-y-1 text-center justify-center items-center absolute top-0 bottom-0 left-0 right-0 ${
-                      logoUrl
-                        ? "opacity-0 hover:opacity-80 hover:bg-control-bg"
-                        : ""
-                    }`}
+                    onDrop={handleDrop}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDragEnter={() => setDropActive(true)}
+                    onDragLeave={() => setDropActive(false)}
                   >
-                    <div className="text-sm text-control inline-flex pointer-events-none">
-                      <span className="relative cursor-pointer rounded-xs font-medium text-accent hover:text-accent-hover">
-                        {t("settings.general.workspace.select-logo")}
-                      </span>
-                      <p className="pl-1">
-                        {t("settings.general.workspace.drag-logo")}
+                    {/* Logo preview */}
+                    <div
+                      className="w-full bg-no-repeat bg-contain bg-center rounded-sm pointer-events-none m-4"
+                      style={{
+                        backgroundImage: logoUrl
+                          ? `url(${logoUrl})`
+                          : undefined,
+                      }}
+                    />
+                    {/* Upload overlay */}
+                    <div
+                      className={`flex flex-col gap-y-1 text-center justify-center items-center absolute top-0 bottom-0 left-0 right-0 ${
+                        logoUrl
+                          ? "opacity-0 hover:opacity-80 hover:bg-control-bg"
+                          : ""
+                      }`}
+                    >
+                      <div className="text-sm text-control inline-flex pointer-events-none">
+                        <span className="relative cursor-pointer rounded-xs font-medium text-accent hover:text-accent-hover">
+                          {t("settings.general.workspace.select-logo")}
+                        </span>
+                        <p className="pl-1">
+                          {t("settings.general.workspace.drag-logo")}
+                        </p>
+                      </div>
+                      <p className="text-xs text-control-light pointer-events-none">
+                        {t("settings.general.workspace.logo-upload-tip", {
+                          extension: SUPPORT_IMAGE_EXTENSIONS.join(", "),
+                          size: MAX_FILE_SIZE_MIB,
+                        })}
                       </p>
                     </div>
-                    <p className="text-xs text-control-light pointer-events-none">
-                      {t("settings.general.workspace.logo-upload-tip", {
-                        extension: SUPPORT_IMAGE_EXTENSIONS.join(", "),
-                        size: MAX_FILE_SIZE_MIB,
-                      })}
-                    </p>
+                    <Input
+                      ref={fileInputRef}
+                      type="file"
+                      accept={SUPPORT_IMAGE_EXTENSIONS.join(",")}
+                      className="sr-only hidden"
+                      disabled={uploadDisabled}
+                      onChange={handleFileInput}
+                    />
                   </div>
-                  <Input
-                    ref={fileInputRef}
-                    type="file"
-                    accept={SUPPORT_IMAGE_EXTENSIONS.join(",")}
-                    className="sr-only hidden"
-                    disabled={uploadDisabled}
-                    onChange={handleFileInput}
-                  />
                 </div>
-              </div>
-              {logoUrl && (
-                <div className="flex justify-end gap-x-3">
-                  <Button
-                    variant="destructive"
-                    disabled={!canEdit}
-                    onClick={() => setLogoUrl("")}
-                  >
-                    {t("common.delete")}
-                  </Button>
-                </div>
-              )}
-            </FormField>
+                {logoUrl && (
+                  <div className="flex justify-end gap-x-3">
+                    <Button
+                      variant="destructive"
+                      disabled={!canEdit}
+                      onClick={() => setLogoUrl("")}
+                    >
+                      {t("common.delete")}
+                    </Button>
+                  </div>
+                )}
+              </FormField>
+            </FeatureEntry>
           </FormFieldGroup>
         </PermissionGuard>
       </FormSection>

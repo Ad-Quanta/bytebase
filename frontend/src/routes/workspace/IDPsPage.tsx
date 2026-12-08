@@ -1044,6 +1044,7 @@ function CreateWizardDrawer({
   const hasEnterpriseSSOFeature = useAppStore((s) =>
     s.hasFeature(PlanFeature.FEATURE_ENTERPRISE_SSO)
   );
+  const hideUnavailable = useAppStore((s) => s.serverInfo?.saas === false);
 
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedType, setSelectedType] = useState<IdentityProviderType>(
@@ -1431,6 +1432,7 @@ function CreateWizardDrawer({
                     {PROVIDER_TYPE_LIST.map((item) => {
                       const Icon = getProviderIcon(item.type);
                       const hasFeature = isProviderTypeAvailable(item);
+                      if (hideUnavailable && !hasFeature) return null;
                       return (
                         <div
                           key={item.type}
@@ -1506,17 +1508,23 @@ function CreateWizardDrawer({
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {templateList.map((tmpl) => (
-                        <SelectItem
-                          key={tmpl.title}
-                          value={tmpl.title}
-                          disabled={
-                            !useAppStore.getState().hasFeature(tmpl.feature)
-                          }
-                        >
-                          {tmpl.title}
-                        </SelectItem>
-                      ))}
+                      {templateList
+                        .filter(
+                          (tmpl) =>
+                            !hideUnavailable ||
+                            useAppStore.getState().hasFeature(tmpl.feature)
+                        )
+                        .map((tmpl) => (
+                          <SelectItem
+                            key={tmpl.title}
+                            value={tmpl.title}
+                            disabled={
+                              !useAppStore.getState().hasFeature(tmpl.feature)
+                            }
+                          >
+                            {tmpl.title}
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                   {selectedTemplate && (

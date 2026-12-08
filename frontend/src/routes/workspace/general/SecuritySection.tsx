@@ -14,6 +14,7 @@ import {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { FeatureBadge } from "@/components/FeatureBadge";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import {
   PermissionGuard,
   usePermissionCheck,
@@ -337,29 +338,30 @@ export const SecuritySection = forwardRef<SectionHandle, SecuritySectionProps>(
           display="block"
         >
           <FormFieldGroup>
-            {/* Watermark */}
-            <FormField
-              title={
-                <span className="flex items-center gap-x-2">
-                  <Switch
-                    checked={state.enableWatermark}
-                    disabled={!canEdit || !hasWatermarkFeature}
-                    onCheckedChange={(checked) =>
-                      setState((prev) => ({
-                        ...prev,
-                        enableWatermark: checked,
-                      }))
-                    }
-                  />
-                  {t("settings.general.workspace.watermark.enable")}
-                  <FeatureBadge feature={PlanFeature.FEATURE_WATERMARK} />
-                </span>
-              }
-              description={t(
-                "settings.general.workspace.watermark.description"
-              )}
-            />
-
+            <FeatureEntry feature={PlanFeature.FEATURE_WATERMARK}>
+              {/* Watermark */}
+              <FormField
+                title={
+                  <span className="flex items-center gap-x-2">
+                    <Switch
+                      checked={state.enableWatermark}
+                      disabled={!canEdit || !hasWatermarkFeature}
+                      onCheckedChange={(checked) =>
+                        setState((prev) => ({
+                          ...prev,
+                          enableWatermark: checked,
+                        }))
+                      }
+                    />
+                    {t("settings.general.workspace.watermark.enable")}
+                    <FeatureBadge feature={PlanFeature.FEATURE_WATERMARK} />
+                  </span>
+                }
+                description={t(
+                  "settings.general.workspace.watermark.description"
+                )}
+              />
+            </FeatureEntry>
             {renderExpirationField(
               "maximumRoleExpiration",
               t("settings.general.workspace.maximum-role-expiration.self"),
@@ -379,103 +381,107 @@ export const SecuritySection = forwardRef<SectionHandle, SecuritySectionProps>(
               )
             )}
 
-            {/* Domain Restriction */}
-            <FormField
-              id="domain-restriction"
-              data-product-intro-target={DOMAIN_RESTRICTION_PRODUCT_INTRO}
-              title={t("settings.general.workspace.domain-restriction.self")}
-              description={t(
-                "settings.general.workspace.domain-restriction.description"
-              )}
+            <FeatureEntry
+              feature={PlanFeature.FEATURE_USER_EMAIL_DOMAIN_RESTRICTION}
             >
-              <div className="w-full flex flex-col gap-2">
-                {/* Domain tags + input */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <Input
-                    type="text"
-                    className="min-w-[20rem]"
-                    placeholder={t(
-                      "settings.general.workspace.domain-restriction.domain-input-placeholder"
-                    )}
-                    value={domainInput}
-                    disabled={!canEdit}
-                    onChange={(e) => setDomainInput(e.target.value)}
-                    onKeyDown={handleDomainKeyDown}
-                    onBlur={addDomain}
-                  />
-                  {state.domains.map((domain, index) => (
-                    <span
-                      key={index}
-                      className="inline-flex items-center gap-1 rounded-xs bg-control-bg px-2 py-1.5 text-sm"
-                    >
-                      {domain}
-                      <Button
-                        appearance="secondary"
-                        size="xs"
-                        type="button"
-                        className="text-control-light hover:text-control disabled:opacity-50"
-                        disabled={!canEdit}
-                        onClick={() => removeDomain(index)}
+              {/* Domain Restriction */}
+              <FormField
+                id="domain-restriction"
+                data-product-intro-target={DOMAIN_RESTRICTION_PRODUCT_INTRO}
+                title={t("settings.general.workspace.domain-restriction.self")}
+                description={t(
+                  "settings.general.workspace.domain-restriction.description"
+                )}
+              >
+                <div className="w-full flex flex-col gap-2">
+                  {/* Domain tags + input */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                      type="text"
+                      className="min-w-[20rem]"
+                      placeholder={t(
+                        "settings.general.workspace.domain-restriction.domain-input-placeholder"
+                      )}
+                      value={domainInput}
+                      disabled={!canEdit}
+                      onChange={(e) => setDomainInput(e.target.value)}
+                      onKeyDown={handleDomainKeyDown}
+                      onBlur={addDomain}
+                    />
+                    {state.domains.map((domain, index) => (
+                      <span
+                        key={index}
+                        className="inline-flex items-center gap-1 rounded-xs bg-control-bg px-2 py-1.5 text-sm"
                       >
-                        <X className="h-3.5 w-3.5" />
-                      </Button>
-                    </span>
-                  ))}
-                </div>
-
-                {/* Enforce restriction toggle */}
-                <div className="w-full flex flex-row justify-between items-center">
-                  <FormField
-                    title={
-                      <div className="flex items-start gap-x-2">
-                        <Switch
-                          aria-describedby={membersRestrictionDescriptionId}
-                          aria-labelledby={membersRestrictionLabelId}
-                          checked={state.enableRestriction}
-                          className="mt-1"
-                          disabled={!canToggleDomainRestriction}
-                          onCheckedChange={(checked) =>
-                            setState((prev) => ({
-                              ...prev,
-                              enableRestriction: checked,
-                            }))
-                          }
-                        />
-                        <div
-                          className="flex flex-col gap-y-0"
-                          role="button"
-                          tabIndex={canToggleDomainRestriction ? 0 : -1}
-                          onClick={toggleDomainRestriction}
-                          onKeyDown={handleDomainRestrictionTextKeyDown}
+                        {domain}
+                        <Button
+                          appearance="secondary"
+                          size="xs"
+                          type="button"
+                          className="text-control-light hover:text-control disabled:opacity-50"
+                          disabled={!canEdit}
+                          onClick={() => removeDomain(index)}
                         >
-                          <span
-                            id={membersRestrictionLabelId}
-                            className="flex items-center gap-x-2"
+                          <X className="h-3.5 w-3.5" />
+                        </Button>
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Enforce restriction toggle */}
+                  <div className="w-full flex flex-row justify-between items-center">
+                    <FormField
+                      title={
+                        <div className="flex items-start gap-x-2">
+                          <Switch
+                            aria-describedby={membersRestrictionDescriptionId}
+                            aria-labelledby={membersRestrictionLabelId}
+                            checked={state.enableRestriction}
+                            className="mt-1"
+                            disabled={!canToggleDomainRestriction}
+                            onCheckedChange={(checked) =>
+                              setState((prev) => ({
+                                ...prev,
+                                enableRestriction: checked,
+                              }))
+                            }
+                          />
+                          <div
+                            className="flex flex-col gap-y-0"
+                            role="button"
+                            tabIndex={canToggleDomainRestriction ? 0 : -1}
+                            onClick={toggleDomainRestriction}
+                            onKeyDown={handleDomainRestrictionTextKeyDown}
                           >
-                            {t(
-                              "settings.general.workspace.domain-restriction.members-restriction.self"
-                            )}
-                            <FeatureBadge
-                              feature={
-                                PlanFeature.FEATURE_USER_EMAIL_DOMAIN_RESTRICTION
-                              }
-                            />
-                          </span>
-                          <span
-                            id={membersRestrictionDescriptionId}
-                            className="block text-sm font-normal text-control-placeholder"
-                          >
-                            {t(
-                              "settings.general.workspace.domain-restriction.members-restriction.description"
-                            )}
-                          </span>
+                            <span
+                              id={membersRestrictionLabelId}
+                              className="flex items-center gap-x-2"
+                            >
+                              {t(
+                                "settings.general.workspace.domain-restriction.members-restriction.self"
+                              )}
+                              <FeatureBadge
+                                feature={
+                                  PlanFeature.FEATURE_USER_EMAIL_DOMAIN_RESTRICTION
+                                }
+                              />
+                            </span>
+                            <span
+                              id={membersRestrictionDescriptionId}
+                              className="block text-sm font-normal text-control-placeholder"
+                            >
+                              {t(
+                                "settings.general.workspace.domain-restriction.members-restriction.description"
+                              )}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    }
-                  />
+                      }
+                    />
+                  </div>
                 </div>
-              </div>
-            </FormField>
+              </FormField>
+            </FeatureEntry>
           </FormFieldGroup>
         </PermissionGuard>
       </FormSection>

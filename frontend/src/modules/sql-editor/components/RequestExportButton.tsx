@@ -5,6 +5,7 @@ import { FeatureBadge } from "@/components/FeatureBadge";
 import { PermissionGuard } from "@/components/PermissionGuard";
 import { Button } from "@/components/ui/button";
 import { useAppProject } from "@/hooks/useAppProject";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import { cn } from "@/lib/utils";
 import { useSQLEditorEditorState } from "@/modules/sql-editor/store/editor";
 import { useAppStore } from "@/stores/app";
@@ -50,7 +51,9 @@ export function RequestExportButton({
     s.hasFeature(PlanFeature.FEATURE_JIT)
   );
 
-  if (!project?.allowJustInTimeAccess) {
+  const showRequestExport = useFeatureEntryVisible(PlanFeature.FEATURE_JIT);
+
+  if (!showRequestExport || !project?.allowJustInTimeAccess) {
     return null;
   }
 

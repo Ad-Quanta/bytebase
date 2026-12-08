@@ -48,6 +48,7 @@ import {
   GetPaymentInfoRequestSchema,
   GetSubscriptionRequestSchema,
   ListPurchasePlansRequestSchema,
+  PlanFeature,
   PlanType,
   StartTrialRequestSchema,
   UpdatePurchaseRequestSchema,
@@ -161,6 +162,8 @@ export const createWorkspaceSlice: AppSliceCreator<WorkspaceSlice> = (
   const unknownEnvironment = createUnknownEnvironment();
   const nullEnvironment = createNullEnvironment();
   const environmentFallbacksByName = new Map<string, Environment>();
+  const isSelfHostedFree = () =>
+    get().serverInfo?.saas === false && get().isFreePlan();
 
   const getEnvironmentFallback = (name: string, id: string) => {
     const existing = environmentFallbacksByName.get(name);
@@ -603,6 +606,9 @@ export const createWorkspaceSlice: AppSliceCreator<WorkspaceSlice> = (
     },
 
     instanceCountLimit: () => {
+      if (isSelfHostedFree()) {
+        return Number.MAX_VALUE;
+      }
       const subscription = get().subscription;
       const licenseLimit = subscription?.instances ?? 0;
       if (licenseLimit > 0) {
@@ -635,6 +641,9 @@ export const createWorkspaceSlice: AppSliceCreator<WorkspaceSlice> = (
     },
 
     instanceLicenseCount: () => {
+      if (isSelfHostedFree()) {
+        return Number.MAX_VALUE;
+      }
       const count = get().subscription?.activeInstances ?? 0;
       return count < 0 ? Number.MAX_VALUE : count;
     },
@@ -644,6 +653,9 @@ export const createWorkspaceSlice: AppSliceCreator<WorkspaceSlice> = (
     },
 
     hasFeature: (feature) => {
+      if (isSelfHostedFree() && feature === PlanFeature.FEATURE_DATA_MASKING) {
+        return true;
+      }
       if (get().isExpired()) {
         return false;
       }

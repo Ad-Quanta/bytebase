@@ -13,6 +13,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { FeatureBadge } from "@/components/FeatureBadge";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import {
   PermissionGuard,
   usePermissionCheck,
@@ -411,6 +412,18 @@ export const AccountSection = forwardRef<SectionHandle, AccountSectionProps>(
 
     const disabled = !allowEdit;
 
+    if (
+      !isSaaSMode &&
+      !isDev() &&
+      !hasDisallowSignupFeature &&
+      !hasPasswordFeature &&
+      !has2FAFeature &&
+      !hasDisallowPasswordSigninFeature &&
+      !hasSecureTokenFeature
+    ) {
+      return null;
+    }
+
     return (
       <FormSection id="account" title={title}>
         <PermissionGuard
@@ -420,7 +433,9 @@ export const AccountSection = forwardRef<SectionHandle, AccountSectionProps>(
           <FormFieldGroup>
             {/* Sub-section 1: Disallow signup (non-SaaS only) */}
             {!isSaaSMode && (
-              <>
+              <FeatureEntry
+                feature={PlanFeature.FEATURE_DISALLOW_SELF_SERVICE_SIGNUP}
+              >
                 <FormField
                   title={
                     <span className="flex items-center gap-x-2">
@@ -447,248 +462,254 @@ export const AccountSection = forwardRef<SectionHandle, AccountSectionProps>(
                   )}
                 />
                 <hr className="my-1" />
-              </>
+              </FeatureEntry>
             )}
 
-            {/* Sub-section 2: Password Restriction */}
-            <FormField
-              title={
-                <span className="flex flex-row justify-start items-center gap-x-2">
-                  {t("settings.general.workspace.password-restriction.self")}
-                  <FeatureBadge
-                    feature={PlanFeature.FEATURE_PASSWORD_RESTRICTIONS}
-                  />
-                </span>
-              }
-            >
-              <div className="flex flex-col gap-y-3">
-                <div className="flex items-center">
-                  <Input
-                    type="number"
-                    className="w-24 mr-2"
-                    value={passwordState.minLength || DEFAULT_MIN_LENGTH}
-                    min={DEFAULT_MIN_LENGTH}
-                    disabled={disabled || !hasPasswordFeature}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      updatePasswordField({
-                        minLength: Math.max(
-                          Number.isNaN(val) ? DEFAULT_MIN_LENGTH : val,
-                          DEFAULT_MIN_LENGTH
-                        ),
-                      });
-                    }}
-                  />
-                  <span>
-                    {t(
-                      "settings.general.workspace.password-restriction.min-length",
-                      {
-                        min: passwordState.minLength || DEFAULT_MIN_LENGTH,
-                      }
-                    )}
+            <FeatureEntry feature={PlanFeature.FEATURE_PASSWORD_RESTRICTIONS}>
+              {/* Sub-section 2: Password Restriction */}
+              <FormField
+                title={
+                  <span className="flex flex-row justify-start items-center gap-x-2">
+                    {t("settings.general.workspace.password-restriction.self")}
+                    <FeatureBadge
+                      feature={PlanFeature.FEATURE_PASSWORD_RESTRICTIONS}
+                    />
                   </span>
-                </div>
-                <label className="flex items-center gap-x-2">
-                  <Checkbox
-                    checked={passwordState.requireNumber}
-                    disabled={disabled || !hasPasswordFeature}
-                    onCheckedChange={(checked) =>
-                      updatePasswordField({
-                        requireNumber: checked,
-                      })
-                    }
-                  />
-                  {t(
-                    "settings.general.workspace.password-restriction.require-number"
-                  )}
-                </label>
-                <label className="flex items-center gap-x-2">
-                  <Checkbox
-                    checked={passwordState.requireLetter}
-                    disabled={disabled || !hasPasswordFeature}
-                    onCheckedChange={(checked) =>
-                      updatePasswordField({
-                        requireLetter: checked,
-                      })
-                    }
-                  />
-                  {t(
-                    "settings.general.workspace.password-restriction.require-letter"
-                  )}
-                </label>
-                <label className="flex items-center gap-x-2">
-                  <Checkbox
-                    checked={passwordState.requireUppercaseLetter}
-                    disabled={disabled || !hasPasswordFeature}
-                    onCheckedChange={(checked) =>
-                      updatePasswordField({
-                        requireUppercaseLetter: checked,
-                      })
-                    }
-                  />
-                  {t(
-                    "settings.general.workspace.password-restriction.require-uppercase-letter"
-                  )}
-                </label>
-                <label className="flex items-center gap-x-2">
-                  <Checkbox
-                    checked={passwordState.requireSpecialCharacter}
-                    disabled={disabled || !hasPasswordFeature}
-                    onCheckedChange={(checked) =>
-                      updatePasswordField({
-                        requireSpecialCharacter: checked,
-                      })
-                    }
-                  />
-                  {t(
-                    "settings.general.workspace.password-restriction.require-special-character"
-                  )}
-                </label>
-                <label className="flex items-center gap-x-2">
-                  <Checkbox
-                    checked={passwordState.requireResetPasswordForFirstLogin}
-                    disabled={disabled || !hasPasswordFeature}
-                    onCheckedChange={(checked) =>
-                      updatePasswordField({
-                        requireResetPasswordForFirstLogin: checked,
-                      })
-                    }
-                  />
-                  {t(
-                    "settings.general.workspace.password-restriction.require-reset-password-for-first-login"
-                  )}
-                </label>
-                <label className="flex items-center gap-x-2">
-                  <Checkbox
-                    checked={!!passwordState.passwordRotation}
-                    disabled={disabled || !hasPasswordFeature}
-                    onCheckedChange={(checked) => {
-                      if (checked) {
+                }
+              >
+                <div className="flex flex-col gap-y-3">
+                  <div className="flex items-center">
+                    <Input
+                      type="number"
+                      className="w-24 mr-2"
+                      value={passwordState.minLength || DEFAULT_MIN_LENGTH}
+                      min={DEFAULT_MIN_LENGTH}
+                      disabled={disabled || !hasPasswordFeature}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value, 10);
                         updatePasswordField({
-                          passwordRotation: create(DurationSchema, {
-                            seconds: BigInt(7 * 24 * 60 * 60),
-                            nanos: 0,
-                          }),
+                          minLength: Math.max(
+                            Number.isNaN(val) ? DEFAULT_MIN_LENGTH : val,
+                            DEFAULT_MIN_LENGTH
+                          ),
                         });
-                      } else {
-                        setPasswordState((prev) => ({
-                          ...prev,
-                          passwordRotation: undefined,
-                        }));
+                      }}
+                    />
+                    <span>
+                      {t(
+                        "settings.general.workspace.password-restriction.min-length",
+                        {
+                          min: passwordState.minLength || DEFAULT_MIN_LENGTH,
+                        }
+                      )}
+                    </span>
+                  </div>
+                  <label className="flex items-center gap-x-2">
+                    <Checkbox
+                      checked={passwordState.requireNumber}
+                      disabled={disabled || !hasPasswordFeature}
+                      onCheckedChange={(checked) =>
+                        updatePasswordField({
+                          requireNumber: checked,
+                        })
                       }
-                    }}
-                  />
-                  <span className="flex items-center gap-x-2">
-                    {
-                      t(
-                        "settings.general.workspace.password-restriction.password-rotation"
-                      ).split("{{day}}")[0]
-                    }
-                    {passwordState.passwordRotation ? (
-                      <Input
-                        type="number"
-                        className="w-24 mx-2"
-                        value={passwordRotationDays}
-                        min={1}
-                        disabled={disabled || !hasPasswordFeature}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => {
-                          const val = parseInt(e.target.value, 10);
+                    />
+                    {t(
+                      "settings.general.workspace.password-restriction.require-number"
+                    )}
+                  </label>
+                  <label className="flex items-center gap-x-2">
+                    <Checkbox
+                      checked={passwordState.requireLetter}
+                      disabled={disabled || !hasPasswordFeature}
+                      onCheckedChange={(checked) =>
+                        updatePasswordField({
+                          requireLetter: checked,
+                        })
+                      }
+                    />
+                    {t(
+                      "settings.general.workspace.password-restriction.require-letter"
+                    )}
+                  </label>
+                  <label className="flex items-center gap-x-2">
+                    <Checkbox
+                      checked={passwordState.requireUppercaseLetter}
+                      disabled={disabled || !hasPasswordFeature}
+                      onCheckedChange={(checked) =>
+                        updatePasswordField({
+                          requireUppercaseLetter: checked,
+                        })
+                      }
+                    />
+                    {t(
+                      "settings.general.workspace.password-restriction.require-uppercase-letter"
+                    )}
+                  </label>
+                  <label className="flex items-center gap-x-2">
+                    <Checkbox
+                      checked={passwordState.requireSpecialCharacter}
+                      disabled={disabled || !hasPasswordFeature}
+                      onCheckedChange={(checked) =>
+                        updatePasswordField({
+                          requireSpecialCharacter: checked,
+                        })
+                      }
+                    />
+                    {t(
+                      "settings.general.workspace.password-restriction.require-special-character"
+                    )}
+                  </label>
+                  <label className="flex items-center gap-x-2">
+                    <Checkbox
+                      checked={passwordState.requireResetPasswordForFirstLogin}
+                      disabled={disabled || !hasPasswordFeature}
+                      onCheckedChange={(checked) =>
+                        updatePasswordField({
+                          requireResetPasswordForFirstLogin: checked,
+                        })
+                      }
+                    />
+                    {t(
+                      "settings.general.workspace.password-restriction.require-reset-password-for-first-login"
+                    )}
+                  </label>
+                  <label className="flex items-center gap-x-2">
+                    <Checkbox
+                      checked={!!passwordState.passwordRotation}
+                      disabled={disabled || !hasPasswordFeature}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
                           updatePasswordField({
                             passwordRotation: create(DurationSchema, {
-                              seconds: BigInt(
-                                (Number.isNaN(val) || val < 1 ? 1 : val) *
-                                  24 *
-                                  60 *
-                                  60
-                              ),
+                              seconds: BigInt(7 * 24 * 60 * 60),
                               nanos: 0,
                             }),
                           });
-                        }}
-                      />
-                    ) : (
-                      <span className="mx-1">N</span>
-                    )}
-                    {
-                      t(
-                        "settings.general.workspace.password-restriction.password-rotation"
-                      ).split("{{day}}")[1]
-                    }
-                  </span>
-                </label>
-              </div>
-            </FormField>
+                        } else {
+                          setPasswordState((prev) => ({
+                            ...prev,
+                            passwordRotation: undefined,
+                          }));
+                        }
+                      }}
+                    />
+                    <span className="flex items-center gap-x-2">
+                      {
+                        t(
+                          "settings.general.workspace.password-restriction.password-rotation"
+                        ).split("{{day}}")[0]
+                      }
+                      {passwordState.passwordRotation ? (
+                        <Input
+                          type="number"
+                          className="w-24 mx-2"
+                          value={passwordRotationDays}
+                          min={1}
+                          disabled={disabled || !hasPasswordFeature}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value, 10);
+                            updatePasswordField({
+                              passwordRotation: create(DurationSchema, {
+                                seconds: BigInt(
+                                  (Number.isNaN(val) || val < 1 ? 1 : val) *
+                                    24 *
+                                    60 *
+                                    60
+                                ),
+                                nanos: 0,
+                              }),
+                            });
+                          }}
+                        />
+                      ) : (
+                        <span className="mx-1">N</span>
+                      )}
+                      {
+                        t(
+                          "settings.general.workspace.password-restriction.password-rotation"
+                        ).split("{{day}}")[1]
+                      }
+                    </span>
+                  </label>
+                </div>
+              </FormField>
 
-            <hr className="my-1" />
-
+              <hr className="my-1" />
+            </FeatureEntry>
             {/* Sub-section 3: Require 2FA */}
             <div className="flex flex-col gap-y-6">
-              <FormField
-                title={
-                  <span className="flex items-center gap-x-2">
-                    <Switch
-                      checked={toggleState.requireMfa}
-                      disabled={disabled || !has2FAFeature}
-                      onCheckedChange={(checked) =>
-                        setToggleState((s) => ({
-                          ...s,
-                          requireMfa: checked,
-                        }))
-                      }
-                    />
-                    {t("settings.general.workspace.require-2fa.enable")}
-                    <FeatureBadge feature={PlanFeature.FEATURE_TWO_FA} />
-                  </span>
-                }
-                description={t(
-                  "settings.general.workspace.require-2fa.description"
-                )}
-              />
-
-              {/* Sub-section 4: Disallow password signin (non-SaaS only) */}
-              {!isSaaSMode && (
+              <FeatureEntry feature={PlanFeature.FEATURE_TWO_FA}>
                 <FormField
                   title={
                     <span className="flex items-center gap-x-2">
                       <Switch
-                        checked={toggleState.disallowPasswordSignin}
-                        disabled={
-                          disabled ||
-                          !hasDisallowPasswordSigninFeature ||
-                          (!toggleState.disallowPasswordSignin &&
-                            !existActiveIdentityProvider)
-                        }
+                        checked={toggleState.requireMfa}
+                        disabled={disabled || !has2FAFeature}
                         onCheckedChange={(checked) =>
                           setToggleState((s) => ({
                             ...s,
-                            disallowPasswordSignin: checked,
+                            requireMfa: checked,
                           }))
                         }
                       />
-                      {t(
-                        "settings.general.workspace.disallow-password-signin.enable"
-                      )}
-                      <FeatureBadge
-                        feature={PlanFeature.FEATURE_DISALLOW_PASSWORD_SIGNIN}
-                      />
-                      {hasDisallowPasswordSigninFeature &&
-                        !toggleState.disallowPasswordSignin &&
-                        !existActiveIdentityProvider && (
-                          <span
-                            title={t(
-                              "settings.general.workspace.disallow-password-signin.require-sso-setup"
-                            )}
-                          >
-                            <TriangleAlert className="w-4 text-warning" />
-                          </span>
-                        )}
+                      {t("settings.general.workspace.require-2fa.enable")}
+                      <FeatureBadge feature={PlanFeature.FEATURE_TWO_FA} />
                     </span>
                   }
                   description={t(
-                    "settings.general.workspace.disallow-password-signin.description"
+                    "settings.general.workspace.require-2fa.description"
                   )}
                 />
+              </FeatureEntry>
+              {/* Sub-section 4: Disallow password signin (non-SaaS only) */}
+              {!isSaaSMode && (
+                <FeatureEntry
+                  feature={PlanFeature.FEATURE_DISALLOW_PASSWORD_SIGNIN}
+                >
+                  <FormField
+                    title={
+                      <span className="flex items-center gap-x-2">
+                        <Switch
+                          checked={toggleState.disallowPasswordSignin}
+                          disabled={
+                            disabled ||
+                            !hasDisallowPasswordSigninFeature ||
+                            (!toggleState.disallowPasswordSignin &&
+                              !existActiveIdentityProvider)
+                          }
+                          onCheckedChange={(checked) =>
+                            setToggleState((s) => ({
+                              ...s,
+                              disallowPasswordSignin: checked,
+                            }))
+                          }
+                        />
+                        {t(
+                          "settings.general.workspace.disallow-password-signin.enable"
+                        )}
+                        <FeatureBadge
+                          feature={PlanFeature.FEATURE_DISALLOW_PASSWORD_SIGNIN}
+                        />
+                        {hasDisallowPasswordSigninFeature &&
+                          !toggleState.disallowPasswordSignin &&
+                          !existActiveIdentityProvider && (
+                            <span
+                              title={t(
+                                "settings.general.workspace.disallow-password-signin.require-sso-setup"
+                              )}
+                            >
+                              <TriangleAlert className="w-4 text-warning" />
+                            </span>
+                          )}
+                      </span>
+                    }
+                    description={t(
+                      "settings.general.workspace.disallow-password-signin.description"
+                    )}
+                  />
+                </FeatureEntry>
               )}
 
               {/* Sub-section 5: Allow email-code signin (non-SaaS only; requires EMAIL setting).
@@ -733,168 +754,174 @@ export const AccountSection = forwardRef<SectionHandle, AccountSectionProps>(
               )}
             </div>
 
-            <hr className="my-1" />
+            <FeatureEntry feature={PlanFeature.FEATURE_TOKEN_DURATION_CONTROL}>
+              <hr className="my-1" />
 
-            {/* Sub-section 5: Token Duration */}
-            {/* Access Token Duration */}
-            <FormField
-              title={
-                <span className="flex flex-row justify-start items-center gap-x-2">
-                  {t("settings.general.workspace.access-token-duration.self")}
-                  <FeatureBadge
-                    feature={PlanFeature.FEATURE_TOKEN_DURATION_CONTROL}
-                  />
-                </span>
-              }
-              description={t(
-                "settings.general.workspace.access-token-duration.description"
-              )}
-            >
-              <div className="flex flex-row justify-start items-center gap-x-4">
-                <NumberInput
-                  className="w-24"
-                  value={tokenState.accessTokenDuration}
-                  min={1}
-                  max={tokenState.accessTokenTimeFormat === "MINUTES" ? 59 : 23}
-                  step={1}
-                  disabled={disabled || !hasSecureTokenFeature}
-                  onValueChange={(v) =>
-                    setTokenState((s) => ({ ...s, accessTokenDuration: v }))
-                  }
-                />
-                <RadioGroup
-                  className="gap-x-4"
-                  value={tokenState.accessTokenTimeFormat}
-                  onValueChange={(value) =>
-                    setTokenState((s) => ({
-                      ...s,
-                      accessTokenTimeFormat:
-                        value as TokenState["accessTokenTimeFormat"],
-                    }))
-                  }
-                >
-                  <RadioGroupItem
-                    value="MINUTES"
-                    disabled={disabled || !hasSecureTokenFeature}
-                  >
-                    {t(
-                      "settings.general.workspace.access-token-duration.minutes"
-                    )}
-                  </RadioGroupItem>
-                  <RadioGroupItem
-                    value="HOURS"
-                    disabled={disabled || !hasSecureTokenFeature}
-                  >
-                    {t(
-                      "settings.general.workspace.access-token-duration.hours"
-                    )}
-                  </RadioGroupItem>
-                </RadioGroup>
-              </div>
-            </FormField>
-
-            {/* Refresh Token Duration */}
-            <FormField
-              title={
-                <span className="flex flex-row justify-start items-center gap-x-2">
-                  {t("settings.general.workspace.refresh-token-duration.self")}
-                  <FeatureBadge
-                    feature={PlanFeature.FEATURE_TOKEN_DURATION_CONTROL}
-                  />
-                </span>
-              }
-              description={t(
-                "settings.general.workspace.refresh-token-duration.description"
-              )}
-            >
-              <div className="flex flex-row justify-start items-center gap-x-4">
-                <NumberInput
-                  className="w-24"
-                  value={tokenState.refreshTokenDuration}
-                  min={1}
-                  max={
-                    tokenState.refreshTokenTimeFormat === "HOURS"
-                      ? 23
-                      : undefined
-                  }
-                  step={1}
-                  disabled={disabled || !hasSecureTokenFeature}
-                  onValueChange={(v) =>
-                    setTokenState((s) => ({ ...s, refreshTokenDuration: v }))
-                  }
-                />
-                <RadioGroup
-                  className="gap-x-4"
-                  value={tokenState.refreshTokenTimeFormat}
-                  onValueChange={(value) =>
-                    setTokenState((s) => ({
-                      ...s,
-                      refreshTokenTimeFormat:
-                        value as TokenState["refreshTokenTimeFormat"],
-                    }))
-                  }
-                >
-                  <RadioGroupItem
-                    value="HOURS"
-                    disabled={disabled || !hasSecureTokenFeature}
-                  >
-                    {t(
-                      "settings.general.workspace.refresh-token-duration.hours"
-                    )}
-                  </RadioGroupItem>
-                  <RadioGroupItem
-                    value="DAYS"
-                    disabled={disabled || !hasSecureTokenFeature}
-                  >
-                    {t(
-                      "settings.general.workspace.refresh-token-duration.days"
-                    )}
-                  </RadioGroupItem>
-                </RadioGroup>
-              </div>
-            </FormField>
-
-            {/* Inactive Session Timeout */}
-            <FormField
-              title={
-                <span className="flex flex-row justify-start items-center gap-x-2">
-                  {t(
-                    "settings.general.workspace.inactive-session-timeout.self"
-                  )}
-                  <FeatureBadge
-                    feature={PlanFeature.FEATURE_TOKEN_DURATION_CONTROL}
-                  />
-                </span>
-              }
-              description={
-                <>
-                  {t(
-                    "settings.general.workspace.inactive-session-timeout.description"
-                  )}{" "}
-                  <span className="font-semibold">
-                    {t("settings.general.workspace.no-limit")}
+              {/* Sub-section 5: Token Duration */}
+              {/* Access Token Duration */}
+              <FormField
+                title={
+                  <span className="flex flex-row justify-start items-center gap-x-2">
+                    {t("settings.general.workspace.access-token-duration.self")}
+                    <FeatureBadge
+                      feature={PlanFeature.FEATURE_TOKEN_DURATION_CONTROL}
+                    />
                   </span>
-                </>
-              }
-            >
-              <div className="flex flex-row justify-start items-center gap-x-4">
-                <NumberInput
-                  className="w-24"
-                  value={tokenState.inactiveTimeout}
-                  min={-1}
-                  step={1}
-                  disabled={disabled || !hasSecureTokenFeature}
-                  onValueChange={(v) =>
-                    setTokenState((s) => ({ ...s, inactiveTimeout: v }))
-                  }
-                />
-                <span className="text-sm text-control-light">
-                  {t(
-                    "settings.general.workspace.inactive-session-timeout.hours"
-                  )}
-                </span>
-              </div>
-            </FormField>
+                }
+                description={t(
+                  "settings.general.workspace.access-token-duration.description"
+                )}
+              >
+                <div className="flex flex-row justify-start items-center gap-x-4">
+                  <NumberInput
+                    className="w-24"
+                    value={tokenState.accessTokenDuration}
+                    min={1}
+                    max={
+                      tokenState.accessTokenTimeFormat === "MINUTES" ? 59 : 23
+                    }
+                    step={1}
+                    disabled={disabled || !hasSecureTokenFeature}
+                    onValueChange={(v) =>
+                      setTokenState((s) => ({ ...s, accessTokenDuration: v }))
+                    }
+                  />
+                  <RadioGroup
+                    className="gap-x-4"
+                    value={tokenState.accessTokenTimeFormat}
+                    onValueChange={(value) =>
+                      setTokenState((s) => ({
+                        ...s,
+                        accessTokenTimeFormat:
+                          value as TokenState["accessTokenTimeFormat"],
+                      }))
+                    }
+                  >
+                    <RadioGroupItem
+                      value="MINUTES"
+                      disabled={disabled || !hasSecureTokenFeature}
+                    >
+                      {t(
+                        "settings.general.workspace.access-token-duration.minutes"
+                      )}
+                    </RadioGroupItem>
+                    <RadioGroupItem
+                      value="HOURS"
+                      disabled={disabled || !hasSecureTokenFeature}
+                    >
+                      {t(
+                        "settings.general.workspace.access-token-duration.hours"
+                      )}
+                    </RadioGroupItem>
+                  </RadioGroup>
+                </div>
+              </FormField>
+
+              {/* Refresh Token Duration */}
+              <FormField
+                title={
+                  <span className="flex flex-row justify-start items-center gap-x-2">
+                    {t(
+                      "settings.general.workspace.refresh-token-duration.self"
+                    )}
+                    <FeatureBadge
+                      feature={PlanFeature.FEATURE_TOKEN_DURATION_CONTROL}
+                    />
+                  </span>
+                }
+                description={t(
+                  "settings.general.workspace.refresh-token-duration.description"
+                )}
+              >
+                <div className="flex flex-row justify-start items-center gap-x-4">
+                  <NumberInput
+                    className="w-24"
+                    value={tokenState.refreshTokenDuration}
+                    min={1}
+                    max={
+                      tokenState.refreshTokenTimeFormat === "HOURS"
+                        ? 23
+                        : undefined
+                    }
+                    step={1}
+                    disabled={disabled || !hasSecureTokenFeature}
+                    onValueChange={(v) =>
+                      setTokenState((s) => ({ ...s, refreshTokenDuration: v }))
+                    }
+                  />
+                  <RadioGroup
+                    className="gap-x-4"
+                    value={tokenState.refreshTokenTimeFormat}
+                    onValueChange={(value) =>
+                      setTokenState((s) => ({
+                        ...s,
+                        refreshTokenTimeFormat:
+                          value as TokenState["refreshTokenTimeFormat"],
+                      }))
+                    }
+                  >
+                    <RadioGroupItem
+                      value="HOURS"
+                      disabled={disabled || !hasSecureTokenFeature}
+                    >
+                      {t(
+                        "settings.general.workspace.refresh-token-duration.hours"
+                      )}
+                    </RadioGroupItem>
+                    <RadioGroupItem
+                      value="DAYS"
+                      disabled={disabled || !hasSecureTokenFeature}
+                    >
+                      {t(
+                        "settings.general.workspace.refresh-token-duration.days"
+                      )}
+                    </RadioGroupItem>
+                  </RadioGroup>
+                </div>
+              </FormField>
+
+              {/* Inactive Session Timeout */}
+              <FormField
+                title={
+                  <span className="flex flex-row justify-start items-center gap-x-2">
+                    {t(
+                      "settings.general.workspace.inactive-session-timeout.self"
+                    )}
+                    <FeatureBadge
+                      feature={PlanFeature.FEATURE_TOKEN_DURATION_CONTROL}
+                    />
+                  </span>
+                }
+                description={
+                  <>
+                    {t(
+                      "settings.general.workspace.inactive-session-timeout.description"
+                    )}{" "}
+                    <span className="font-semibold">
+                      {t("settings.general.workspace.no-limit")}
+                    </span>
+                  </>
+                }
+              >
+                <div className="flex flex-row justify-start items-center gap-x-4">
+                  <NumberInput
+                    className="w-24"
+                    value={tokenState.inactiveTimeout}
+                    min={-1}
+                    step={1}
+                    disabled={disabled || !hasSecureTokenFeature}
+                    onValueChange={(v) =>
+                      setTokenState((s) => ({ ...s, inactiveTimeout: v }))
+                    }
+                  />
+                  <span className="text-sm text-control-light">
+                    {t(
+                      "settings.general.workspace.inactive-session-timeout.hours"
+                    )}
+                  </span>
+                </div>
+              </FormField>
+            </FeatureEntry>
           </FormFieldGroup>
         </PermissionGuard>
       </FormSection>

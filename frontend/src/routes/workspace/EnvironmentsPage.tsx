@@ -36,6 +36,7 @@ import {
 import { EnvironmentLabel } from "@/components/EnvironmentLabel";
 import { FeatureAttention } from "@/components/FeatureAttention";
 import { FeatureBadge } from "@/components/FeatureBadge";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import { LearnMoreLink } from "@/components/LearnMoreLink";
 import { PermissionGuard } from "@/components/PermissionGuard";
 import { ResourceIdField } from "@/components/ResourceIdField";
@@ -754,38 +755,41 @@ function EnvironmentDetail({
             />
           </FormField>
 
-          {/* Tier section */}
-          <FormField
-            title={
-              <span className="inline-flex items-center gap-x-1">
-                {t("policy.environment-tier.name")}
-                <FeatureBadge feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS} />
-              </span>
-            }
-            description={
-              <>
-                {t("policy.environment-tier.description", { newline: "\n" })}{" "}
-                <LearnMoreLink href="https://docs.bytebase.com/change-database/environment-policy/overview/?source=console#environment-tier" />
-              </>
-            }
-          >
-            <label className="inline-flex items-center gap-x-2 cursor-pointer">
-              <Switch
-                checked={editProtected}
-                disabled={!canEdit}
-                onCheckedChange={(checked) => setEditProtected(checked)}
-              />
-              <span className="text-sm">
-                {t("policy.environment-tier.mark-env-as-production")}
-              </span>
-            </label>
-            {editProtected && !hasEnvironmentTiers && (
-              <FeatureAttention
-                feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS}
-              />
-            )}
-          </FormField>
-
+          <FeatureEntry feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS}>
+            {/* Tier section */}
+            <FormField
+              title={
+                <span className="inline-flex items-center gap-x-1">
+                  {t("policy.environment-tier.name")}
+                  <FeatureBadge
+                    feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS}
+                  />
+                </span>
+              }
+              description={
+                <>
+                  {t("policy.environment-tier.description", { newline: "\n" })}{" "}
+                  <LearnMoreLink href="https://docs.bytebase.com/change-database/environment-policy/overview/?source=console#environment-tier" />
+                </>
+              }
+            >
+              <label className="inline-flex items-center gap-x-2 cursor-pointer">
+                <Switch
+                  checked={editProtected}
+                  disabled={!canEdit}
+                  onCheckedChange={(checked) => setEditProtected(checked)}
+                />
+                <span className="text-sm">
+                  {t("policy.environment-tier.mark-env-as-production")}
+                </span>
+              </label>
+              {editProtected && !hasEnvironmentTiers && (
+                <FeatureAttention
+                  feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS}
+                />
+              )}
+            </FormField>
+          </FeatureEntry>
           {/* Rollout policy section */}
           {canGetPolicy && rolloutPolicy && (
             <FormField
@@ -1053,39 +1057,42 @@ function CreateSheet({
               />
             </FormField>
 
-            {/* Tier */}
-            <FormField
-              title={
-                <span className="inline-flex items-center gap-x-1">
-                  {t("policy.environment-tier.name")}
-                  <FeatureBadge
+            <FeatureEntry feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS}>
+              {/* Tier */}
+              <FormField
+                title={
+                  <span className="inline-flex items-center gap-x-1">
+                    {t("policy.environment-tier.name")}
+                    <FeatureBadge
+                      feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS}
+                    />
+                  </span>
+                }
+                description={
+                  <>
+                    {t("policy.environment-tier.description", {
+                      newline: "\n",
+                    })}{" "}
+                    <LearnMoreLink href="https://docs.bytebase.com/change-database/environment-policy/overview/?source=console#environment-tier" />
+                  </>
+                }
+              >
+                <label className="inline-flex items-center gap-x-2 cursor-pointer">
+                  <Switch
+                    checked={isProtected}
+                    onCheckedChange={(checked) => setIsProtected(checked)}
+                  />
+                  <span className="text-sm">
+                    {t("policy.environment-tier.mark-env-as-production")}
+                  </span>
+                </label>
+                {isProtected && !hasEnvironmentTiers && (
+                  <FeatureAttention
                     feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS}
                   />
-                </span>
-              }
-              description={
-                <>
-                  {t("policy.environment-tier.description", { newline: "\n" })}{" "}
-                  <LearnMoreLink href="https://docs.bytebase.com/change-database/environment-policy/overview/?source=console#environment-tier" />
-                </>
-              }
-            >
-              <label className="inline-flex items-center gap-x-2 cursor-pointer">
-                <Switch
-                  checked={isProtected}
-                  onCheckedChange={(checked) => setIsProtected(checked)}
-                />
-                <span className="text-sm">
-                  {t("policy.environment-tier.mark-env-as-production")}
-                </span>
-              </label>
-              {isProtected && !hasEnvironmentTiers && (
-                <FeatureAttention
-                  feature={PlanFeature.FEATURE_ENVIRONMENT_TIERS}
-                />
-              )}
-            </FormField>
-
+                )}
+              </FormField>
+            </FeatureEntry>
             {/* Rollout Policy */}
             <FormField
               title={<>{t("policy.rollout.name")}</>}

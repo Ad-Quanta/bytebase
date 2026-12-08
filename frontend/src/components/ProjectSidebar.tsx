@@ -36,10 +36,13 @@ import {
 } from "@/app/router/handles";
 import { RouterLink } from "@/components/RouterLink";
 import { Button } from "@/components/ui/button";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import { useRecentVisit } from "@/hooks/useRecentVisit";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/stores/app";
 import { projectNamePrefix } from "@/stores/modules/v1/common";
+
+import { PlanFeature } from "@/types/proto-es/v1/subscription_service_pb";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -87,6 +90,12 @@ function getItemClass(item: SidebarItem, currentRouteName: string): string[] {
 
 function useSidebarItems(): SidebarItem[] {
   const { t } = useTranslation();
+  const showDatabaseGroups = useFeatureEntryVisible(
+    PlanFeature.FEATURE_DATABASE_GROUPS
+  );
+  const showAccessGrants = useFeatureEntryVisible(PlanFeature.FEATURE_JIT);
+  const showMasking = useFeatureEntryVisible(PlanFeature.FEATURE_DATA_MASKING);
+  const showAuditLog = useFeatureEntryVisible(PlanFeature.FEATURE_AUDIT_LOG);
   const defaultProject = useAppStore((s) => s.serverInfo?.defaultProject ?? "");
 
   const sidebarRoute = useCurrentRoute();
@@ -171,6 +180,7 @@ function useSidebarItems(): SidebarItem[] {
             title: t("common.groups"),
             path: PROJECT_V1_ROUTE_DATABASE_GROUPS,
             type: "div",
+            hide: !showDatabaseGroups,
           },
           {
             title: t("database.sync-schema.title"),
@@ -190,11 +200,13 @@ function useSidebarItems(): SidebarItem[] {
             title: t("sql-editor.access-grants"),
             path: PROJECT_V1_ROUTE_ACCESS_GRANTS,
             type: "div",
+            hide: !showAccessGrants,
           },
           {
             title: t("project.masking-exemption.self"),
             path: PROJECT_V1_ROUTE_MASKING_EXEMPTION,
             type: "div",
+            hide: !showMasking,
           },
         ],
       },
@@ -229,6 +241,7 @@ function useSidebarItems(): SidebarItem[] {
             title: t("settings.sidebar.audit-log"),
             path: PROJECT_V1_ROUTE_AUDIT_LOGS,
             type: "div",
+            hide: !showAuditLog,
           },
         ],
       },
@@ -240,7 +253,15 @@ function useSidebarItems(): SidebarItem[] {
         hide: isDefault,
       },
     ],
-    [t, isDefault, isGitOpsPlanDetail]
+    [
+      t,
+      isDefault,
+      isGitOpsPlanDetail,
+      showDatabaseGroups,
+      showAccessGrants,
+      showMasking,
+      showAuditLog,
+    ]
   );
 }
 

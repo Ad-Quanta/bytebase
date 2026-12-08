@@ -19,6 +19,7 @@ import {
   WORKSPACE_ROUTE_SQL_REVIEW_DETAIL,
 } from "@/app/router/handles";
 import { FeatureBadge } from "@/components/FeatureBadge";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import { LabelListEditor } from "@/components/LabelListEditor";
 import { PermissionGuard } from "@/components/PermissionGuard";
 import { ResourceIdField } from "@/components/ResourceIdField";
@@ -848,92 +849,98 @@ export function ProjectSettingsPage() {
                     </FormField>
                   )}
 
-                {/* Maximum SQL Result Rows */}
-                <FormField
-                  title={
-                    <FormControlRow className="w-auto">
-                      <span>
+                <FeatureEntry feature={PlanFeature.FEATURE_QUERY_POLICY}>
+                  {/* Maximum SQL Result Rows */}
+                  <FormField
+                    title={
+                      <FormControlRow className="w-auto">
+                        <span>
+                          {t(
+                            "settings.general.workspace.maximum-sql-result.rows.self"
+                          )}
+                        </span>
+                        <FeatureBadge
+                          feature={PlanFeature.FEATURE_QUERY_POLICY}
+                        />
+                      </FormControlRow>
+                    }
+                    description={
+                      <>
                         {t(
-                          "settings.general.workspace.maximum-sql-result.rows.self"
+                          "settings.general.workspace.maximum-sql-result.rows.description"
+                        )}{" "}
+                        <span className="font-semibold">
+                          {t("settings.general.workspace.no-limit")}
+                        </span>
+                      </>
+                    }
+                  >
+                    <FormControlRow>
+                      <NumberInput
+                        className="w-60"
+                        min={0}
+                        value={maxRows}
+                        onValueChange={setMaxRows}
+                        disabled={!hasQueryPolicyFeature || !canUpdatePolicies}
+                      />
+                      <span className="text-sm text-control-light">
+                        {t(
+                          "settings.general.workspace.maximum-sql-result.rows.rows"
                         )}
                       </span>
-                      <FeatureBadge
-                        feature={PlanFeature.FEATURE_QUERY_POLICY}
-                      />
                     </FormControlRow>
-                  }
-                  description={
-                    <>
-                      {t(
-                        "settings.general.workspace.maximum-sql-result.rows.description"
-                      )}{" "}
-                      <span className="font-semibold">
-                        {t("settings.general.workspace.no-limit")}
-                      </span>
-                    </>
-                  }
-                >
-                  <FormControlRow>
-                    <NumberInput
-                      className="w-60"
-                      min={0}
-                      value={maxRows}
-                      onValueChange={setMaxRows}
-                      disabled={!hasQueryPolicyFeature || !canUpdatePolicies}
-                    />
-                    <span className="text-sm text-control-light">
-                      {t(
-                        "settings.general.workspace.maximum-sql-result.rows.rows"
-                      )}
-                    </span>
-                  </FormControlRow>
-                </FormField>
+                  </FormField>
+                </FeatureEntry>
               </>
             )}
 
-            <ProjectExportDestinationField
-              value={exportDestinationUrl}
-              onChange={handleExportDestinationChange}
-              disabled={!canUpdateProject || !hasSharePointExportFeature}
-              canClear={canUpdateProject}
-              error={exportDestinationError}
-            />
-
-            {/* Allow Request Role */}
-            <ToggleRow
-              checked={allowRequestRole}
-              onCheckedChange={setAllowRequestRole}
-              disabled={!canUpdateProject}
-              label={t(
-                "project.settings.issue-related.allow-request-role.self"
-              )}
-              description={t(
-                "project.settings.issue-related.allow-request-role.description"
-              )}
-              trailing={
-                <ApprovalFlowIndicator
-                  source={WorkspaceApprovalSetting_Rule_Source.REQUEST_ROLE}
-                />
-              }
-            />
-
-            {/* Allow access grants */}
-            <ToggleRow
-              checked={allowJustInTimeAccess}
-              onCheckedChange={setAllowJustInTimeAccess}
-              disabled={!canUpdateProject}
-              label={t(
-                "project.settings.issue-related.allow-access-grants.self"
-              )}
-              description={t(
-                "project.settings.issue-related.allow-access-grants.description"
-              )}
-              trailing={
-                <ApprovalFlowIndicator
-                  source={WorkspaceApprovalSetting_Rule_Source.REQUEST_ACCESS}
-                />
-              }
-            />
+            <FeatureEntry feature={PlanFeature.FEATURE_SHAREPOINT_EXPORT}>
+              <ProjectExportDestinationField
+                value={exportDestinationUrl}
+                onChange={handleExportDestinationChange}
+                disabled={!canUpdateProject || !hasSharePointExportFeature}
+                canClear={canUpdateProject}
+                error={exportDestinationError}
+              />
+            </FeatureEntry>
+            <FeatureEntry feature={PlanFeature.FEATURE_REQUEST_ROLE_WORKFLOW}>
+              {/* Allow Request Role */}
+              <ToggleRow
+                checked={allowRequestRole}
+                onCheckedChange={setAllowRequestRole}
+                disabled={!canUpdateProject}
+                label={t(
+                  "project.settings.issue-related.allow-request-role.self"
+                )}
+                description={t(
+                  "project.settings.issue-related.allow-request-role.description"
+                )}
+                trailing={
+                  <ApprovalFlowIndicator
+                    source={WorkspaceApprovalSetting_Rule_Source.REQUEST_ROLE}
+                  />
+                }
+              />
+            </FeatureEntry>
+            <FeatureEntry feature={PlanFeature.FEATURE_JIT}>
+              {/* Allow access grants */}
+              <ToggleRow
+                checked={allowJustInTimeAccess}
+                onCheckedChange={setAllowJustInTimeAccess}
+                disabled={!canUpdateProject}
+                label={t(
+                  "project.settings.issue-related.allow-access-grants.self"
+                )}
+                description={t(
+                  "project.settings.issue-related.allow-access-grants.description"
+                )}
+                trailing={
+                  <ApprovalFlowIndicator
+                    source={WorkspaceApprovalSetting_Rule_Source.REQUEST_ACCESS}
+                  />
+                }
+              />
+            </FeatureEntry>
           </FormFieldGroup>
         </FormSection>
 

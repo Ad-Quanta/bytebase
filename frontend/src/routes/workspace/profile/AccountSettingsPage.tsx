@@ -15,6 +15,7 @@ import {
   useCredentialProofMode,
 } from "@/components/CredentialProofInput";
 import { FeatureBadge } from "@/components/FeatureBadge";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import { LearnMoreLink } from "@/components/LearnMoreLink";
 import { getAvatarColor, getInitials } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
@@ -366,37 +367,38 @@ export function AccountSettingsPage() {
                 </SettingsRow>
               )}
 
-              <SettingsRow
-                align="start"
-                label={
-                  <span className="flex items-center">
-                    {t("two-factor.self")}
-                    <FeatureBadge
-                      feature={PlanFeature.FEATURE_TWO_FA}
-                      className="ml-2 inline-flex text-accent"
-                    />
-                  </span>
-                }
-                description={
-                  <>
-                    {t("two-factor.description")}{" "}
-                    <LearnMoreLink href="https://docs.bytebase.com/administration/2fa?source=console" />
-                  </>
-                }
-              >
-                {isMFAEnabled && (
-                  <Button
-                    variant="destructive"
-                    onClick={handleRequestDisable2FA}
-                  >
-                    {t("common.disable")}
+              <FeatureEntry feature={PlanFeature.FEATURE_TWO_FA}>
+                <SettingsRow
+                  align="start"
+                  label={
+                    <span className="flex items-center">
+                      {t("two-factor.self")}
+                      <FeatureBadge
+                        feature={PlanFeature.FEATURE_TWO_FA}
+                        className="ml-2 inline-flex text-accent"
+                      />
+                    </span>
+                  }
+                  description={
+                    <>
+                      {t("two-factor.description")}{" "}
+                      <LearnMoreLink href="https://docs.bytebase.com/administration/2fa?source=console" />
+                    </>
+                  }
+                >
+                  {isMFAEnabled && (
+                    <Button
+                      variant="destructive"
+                      onClick={handleRequestDisable2FA}
+                    >
+                      {t("common.disable")}
+                    </Button>
+                  )}
+                  <Button appearance="outline" onClick={handleEnable2FA}>
+                    {isMFAEnabled ? t("common.edit") : t("common.enable")}
                   </Button>
-                )}
-                <Button appearance="outline" onClick={handleEnable2FA}>
-                  {isMFAEnabled ? t("common.edit") : t("common.enable")}
-                </Button>
-              </SettingsRow>
-
+                </SettingsRow>
+              </FeatureEntry>
               {isMFAEnabled && (
                 <SettingsRow
                   align="start"

@@ -77,6 +77,7 @@ import {
   usePlanFeature,
 } from "@/hooks/useAppState";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import { useProjectByName } from "@/hooks/useProjectByName";
 import {
   getMemberBindings,
@@ -2074,6 +2075,9 @@ export function MembersPage({ projectId }: { projectId?: string }) {
   const hasRequestRoleFeature = useAppStore((s) =>
     s.hasFeature(PlanFeature.FEATURE_REQUEST_ROLE_WORKFLOW)
   );
+  const showRoleRequests = useFeatureEntryVisible(
+    PlanFeature.FEATURE_REQUEST_ROLE_WORKFLOW
+  );
   const roleList = useAppStore((state) => state.roleList);
 
   // IAM policy loads are owned by the parent shells: ProjectRouteGate
@@ -2318,7 +2322,8 @@ export function MembersPage({ projectId }: { projectId?: string }) {
               </div>
             )}
           </PermissionGuard>
-          {requestRoleButtonState.visible &&
+          {showRoleRequests &&
+            requestRoleButtonState.visible &&
             (requestRoleDisabledReason ? (
               <Tooltip content={requestRoleDisabledReason}>
                 <span className="inline-flex">

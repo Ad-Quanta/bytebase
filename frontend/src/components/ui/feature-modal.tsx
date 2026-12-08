@@ -42,7 +42,7 @@ const planLabel: Record<number, string> = {
 /**
  * Subscription paywall dialog shown when the current plan doesn't include
  * a requested feature.
- * Self-hosted deployments show the requirement without a trial offer.
+ * Self-hosted deployments show a dismissible unavailable state.
  */
 export function FeatureModal({
   open,
@@ -155,10 +155,6 @@ export function FeatureModal({
               ? trialOffer
               : t("subscription.contact-to-upgrade"),
           });
-  } else if (requiredPlan !== PlanType.FREE) {
-    requirement = t("subscription.require-subscription", {
-      requiredPlan: requiredPlanLabel,
-    });
   }
 
   return (

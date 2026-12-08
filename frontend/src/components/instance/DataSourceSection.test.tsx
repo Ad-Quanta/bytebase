@@ -23,6 +23,10 @@ const mocks = vi.hoisted(() => ({
   checkDataSource: vi.fn((_dataSources: EditDataSource[]) => true),
 }));
 
+vi.mock("@/hooks/useFeatureEntryVisible", () => ({
+  useFeatureEntryVisible: () => true,
+}));
+
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => {} },
   useTranslation: () => ({ t: (key: string) => key }),

@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { PlanFeature } from "@/types/proto-es/v1/subscription_service_pb";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
     | { name: string; isReleaseBacked: boolean }
     | undefined,
   defaultProject: "",
+  hiddenFeatures: new Set<number>(),
   dev: true,
   getOrFetchProjectByName: vi.fn(),
   record: vi.fn(),
@@ -91,7 +93,8 @@ vi.mock("@/stores/app", () => {
   const useAppStore = (
     selector: (state: {
       getOrFetchProjectByName: typeof mocks.getOrFetchProjectByName;
-      serverInfo: { defaultProject: string };
+      serverInfo: { defaultProject: string; saas: boolean };
+      hasInstanceFeature: (feature: number) => boolean;
       viewedPlan: typeof mocks.viewedPlan;
     }) => unknown
   ) =>
@@ -99,7 +102,9 @@ vi.mock("@/stores/app", () => {
       getOrFetchProjectByName: mocks.getOrFetchProjectByName,
       serverInfo: {
         defaultProject: mocks.defaultProject,
+        saas: false,
       },
+      hasInstanceFeature: (feature) => !mocks.hiddenFeatures.has(feature),
       viewedPlan: mocks.viewedPlan,
     });
   useAppStore.getState = () => ({
@@ -141,12 +146,22 @@ beforeEach(async () => {
     projectId: "sample",
   };
   mocks.defaultProject = "";
+  mocks.hiddenFeatures.clear();
   mocks.dev = true;
   mocks.viewedPlan = undefined;
   ({ ProjectSidebar } = await import("./ProjectSidebar"));
 });
 
 describe("ProjectSidebar", () => {
+  test("hides unavailable access grants while keeping masking exemptions", () => {
+    mocks.hiddenFeatures.add(PlanFeature.FEATURE_JIT);
+    const view = renderIntoContainer(<ProjectSidebar />);
+    view.render();
+    expect(view.container.textContent).toContain("Masking Exemptions");
+    expect(view.container.textContent).not.toContain("Access Grants");
+    view.unmount();
+  });
+
   test("uses focusable buttons with expanded state for project navigation groups", () => {
     const view = renderIntoContainer(<ProjectSidebar />);
     view.render();

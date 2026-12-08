@@ -7,6 +7,7 @@ import {
   WORKSPACE_ROUTE_LANDING,
   WORKSPACE_ROUTE_MEMBERS,
 } from "@/app/router";
+import { PlanFeature } from "@/types/proto-es/v1/subscription_service_pb";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
     query: {},
   },
   isSaaSMode: false,
+  hiddenFeatures: new Set<number>(),
   project: undefined as { name: string; title: string } | undefined,
   workspace: {
     name: "workspaces/default",
@@ -105,6 +107,7 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("@/hooks/useAppState", () => ({
   useIsSaaSMode: () => mocks.isSaaSMode,
+  useServerInfo: () => ({ saas: mocks.isSaaSMode }),
   useProject: () => mocks.project,
   useRecentVisit: () => ({
     record: mocks.record,
@@ -115,6 +118,11 @@ vi.mock("@/hooks/useAppState", () => ({
   useSwitchWorkspace: () => vi.fn(),
   useWorkspace: () => mocks.workspace,
   useWorkspaceList: () => mocks.workspaceList,
+}));
+
+vi.mock("@/hooks/useFeatureEntryVisible", () => ({
+  useFeatureEntryVisible: (feature: number) =>
+    !mocks.hiddenFeatures.has(feature),
 }));
 
 vi.mock("@/app/router", () => ({
@@ -188,6 +196,7 @@ beforeEach(async () => {
   mocks.currentRoute.fullPath = "/";
   mocks.currentRoute.params = {};
   mocks.isSaaSMode = false;
+  mocks.hiddenFeatures.clear();
   mocks.project = undefined;
   mocks.workspace = {
     name: "workspaces/default",
@@ -204,6 +213,24 @@ beforeEach(async () => {
 });
 
 describe("DashboardSidebar", () => {
+  test("keeps SSO and masking visible when adjacent licensed routes are hidden", () => {
+    mocks.hiddenFeatures.add(PlanFeature.FEATURE_AUDIT_LOG);
+    mocks.hiddenFeatures.add(PlanFeature.FEATURE_DATA_CLASSIFICATION);
+    const view = renderIntoContainer(<DashboardSidebar />);
+    view.render();
+    for (const label of ["IAM & Admin", "Data Access"]) {
+      const group = Array.from(view.container.querySelectorAll("button")).find(
+        (button) => button.textContent?.trim() === label
+      );
+      act(() => group?.click());
+    }
+    expect(view.container.textContent).toContain("SSO");
+    expect(view.container.textContent).toContain("Global Masking");
+    expect(view.container.textContent).not.toContain("Audit Log");
+    expect(view.container.textContent).not.toContain("Data Classification");
+    view.unmount();
+  });
+
   test("uses named buttons to expand navigation groups", () => {
     const view = renderIntoContainer(<DashboardSidebar />);
     view.render();

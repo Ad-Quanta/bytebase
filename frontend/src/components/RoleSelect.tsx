@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FeatureBadge } from "@/components/FeatureBadge";
 import { HighlightLabelText } from "@/components/HighlightLabelText";
 import { Combobox, type ComboboxGroup } from "@/components/ui/combobox";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import {
   displayRoleDescriptionFromList,
   displayRoleTitleFromList,
@@ -45,6 +46,10 @@ export function RoleSelect({
     s.hasInstanceFeature(PlanFeature.FEATURE_CUSTOM_ROLES)
   );
 
+  const showCustomRoles = useFeatureEntryVisible(
+    PlanFeature.FEATURE_CUSTOM_ROLES
+  );
+
   const groups: ComboboxGroup[] = useMemo(() => {
     const isCustomRole = (name: string) => !PRESET_ROLES.includes(name);
     const visibleRole = (name: string) => {
@@ -70,7 +75,7 @@ export function RoleSelect({
     }));
 
     const custom = roleList
-      .filter((r) => !PRESET_ROLES.includes(r.name))
+      .filter((r) => showCustomRoles && !PRESET_ROLES.includes(r.name))
       .filter((r) => !filterRole || filterRole(r))
       .map((r) => ({
         value: r.name,
@@ -104,7 +109,7 @@ export function RoleSelect({
     if (custom.length > 0)
       result.push({ label: t("role.custom-roles.self"), options: custom });
     return result;
-  }, [filterRole, roleList, hasCustomRoleFeature, scope, t]);
+  }, [filterRole, roleList, hasCustomRoleFeature, showCustomRoles, scope, t]);
 
   const defaultPlaceholder = multiple
     ? t("settings.members.select-role", { count: 2 })

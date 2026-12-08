@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import { PermissionGuard } from "@/components/PermissionGuard";
 import { Button } from "@/components/ui/button";
 import { StickyActionFooter } from "@/components/ui/sticky-action-footer";
@@ -7,6 +8,7 @@ import { WorkspacePageLayout } from "@/components/WorkspacePageLayout";
 import { useServerState } from "@/hooks/useAppState";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { pushNotification } from "@/stores";
+import { PlanFeature } from "@/types/proto-es/v1/subscription_service_pb";
 import { hasWorkspacePermissionV2 } from "@/utils";
 import { AccountSection } from "./AccountSection";
 import { AIAugmentationSection } from "./AIAugmentationSection";
@@ -64,28 +66,28 @@ export function GeneralPage() {
   }, []);
 
   const handleUpdate = useCallback(async () => {
-    const sections: { name: string; handle: SectionHandle }[] = [
-      { name: t("common.general"), handle: generalRef.current! },
+    const sections: { name: string; handle: SectionHandle | null }[] = [
+      { name: t("common.general"), handle: generalRef.current },
       {
         name: t("settings.general.workspace.branding"),
-        handle: brandingRef.current!,
+        handle: brandingRef.current,
       },
       {
         name: t("settings.general.workspace.account"),
-        handle: accountRef.current!,
+        handle: accountRef.current,
       },
       {
         name: t("settings.general.workspace.security"),
-        handle: securityRef.current!,
+        handle: securityRef.current,
       },
-      { name: t("sql-editor.self"), handle: sqlEditorRef.current! },
+      { name: t("sql-editor.self"), handle: sqlEditorRef.current },
       {
         name: t("settings.general.workspace.ai-assistant.self"),
-        handle: aiRef.current!,
+        handle: aiRef.current,
       },
       {
         name: t("settings.general.workspace.announcement.self"),
-        handle: announcementRef.current!,
+        handle: announcementRef.current,
       },
     ];
     if (productImprovementRef.current) {
@@ -104,7 +106,7 @@ export function GeneralPage() {
     let failedCount = 0;
     let totalCount = 0;
     for (const { name, handle } of sections) {
-      if (handle.isDirty()) {
+      if (handle?.isDirty()) {
         totalCount++;
         try {
           await handle.update();
@@ -176,11 +178,13 @@ export function GeneralPage() {
         title={t("settings.general.workspace.ai-assistant.self")}
         onDirtyChange={onDirtyChange}
       />
-      <AnnouncementSection
-        ref={announcementRef}
-        title={t("settings.general.workspace.announcement.self")}
-        onDirtyChange={onDirtyChange}
-      />
+      <FeatureEntry feature={PlanFeature.FEATURE_DASHBOARD_ANNOUNCEMENT}>
+        <AnnouncementSection
+          ref={announcementRef}
+          title={t("settings.general.workspace.announcement.self")}
+          onDirtyChange={onDirtyChange}
+        />
+      </FeatureEntry>
       {!isSaaSMode && (
         <PermissionGuard
           permissions={["bb.settings.setWorkspaceProfile"]}
@@ -198,11 +202,13 @@ export function GeneralPage() {
           permissions={["bb.settings.setWorkspaceProfile"]}
           display="block"
         >
-          <AuditLogSection
-            ref={auditLogRef}
-            allowEdit={canEditProfile}
-            onDirtyChange={onDirtyChange}
-          />
+          <FeatureEntry feature={PlanFeature.FEATURE_AUDIT_LOG}>
+            <AuditLogSection
+              ref={auditLogRef}
+              allowEdit={canEditProfile}
+              onDirtyChange={onDirtyChange}
+            />
+          </FeatureEntry>
         </PermissionGuard>
       )}
 

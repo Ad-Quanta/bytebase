@@ -281,9 +281,16 @@ func (s *LicenseService) GetEffectivePlan(ctx context.Context, workspaceID strin
 	return s.LoadEffectiveSubscription(ctx, workspaceID).Plan
 }
 
+func (s *LicenseService) isSelfHostedFree(plan v1pb.PlanType) bool {
+	return !s.saas && plan == v1pb.PlanType_FREE
+}
+
 // IsFeatureEnabled returns whether a feature is enabled.
 func (s *LicenseService) IsFeatureEnabled(ctx context.Context, workspaceID string, f v1pb.PlanFeature) error {
 	plan := s.GetEffectivePlan(ctx, workspaceID)
+	if s.isSelfHostedFree(plan) && f == v1pb.PlanFeature_FEATURE_DATA_MASKING {
+		return nil
+	}
 	features, ok := planFeatureMatrix[plan]
 	if !ok || !features[f] {
 		minimalPlan := v1pb.PlanType_ENTERPRISE
@@ -351,18 +358,7 @@ func userLimitFromSubscription(subscription *v1pb.Subscription) int {
 
 // GetInstanceLimit gets the instance limit value for the plan.
 func (s *LicenseService) GetInstanceLimit(ctx context.Context, workspaceID string) int {
-	subscription := s.LoadEffectiveSubscription(ctx, workspaceID)
-	// Prefer to take values from the license first.
-	if subscription.Instances > 0 {
-		return int(subscription.Instances)
-	}
-
-	limit := instanceLimitValues[subscription.Plan]
-	if limit == -1 {
-		// Enterprise license.
-		limit = math.MaxInt
-	}
-	return limit
+	return s.instanceLimitFromSubscription(s.LoadEffectiveSubscription(ctx, workspaceID))
 }
 
 // VerifiedState is the effective license state read directly from shared
@@ -383,25 +379,25 @@ func (s *LicenseService) GetVerifiedStateUncached(ctx context.Context, workspace
 		return nil, errors.Wrap(err, "failed to get system setting")
 	}
 	if setting == nil || setting.License == "" {
-		return verifiedState(defaultFreeSubscription), nil
+		return s.verifiedState(defaultFreeSubscription), nil
 	}
 	subscription, err := s.parseLicenseUncheckedExpiry(setting.License, workspaceID)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to verify configured license")
 	}
-	state := verifiedState(subscription)
+	state := s.verifiedState(subscription)
 	if isExpired(subscription) {
-		free := verifiedState(defaultFreeSubscription)
+		free := s.verifiedState(defaultFreeSubscription)
 		free.ExpiresAt = state.ExpiresAt
 		return free, nil
 	}
 	return state, nil
 }
 
-func verifiedState(subscription *v1pb.Subscription) *VerifiedState {
+func (s *LicenseService) verifiedState(subscription *v1pb.Subscription) *VerifiedState {
 	state := &VerifiedState{
 		UserLimit:     userLimitFromSubscription(subscription),
-		InstanceLimit: instanceLimitFromSubscription(subscription),
+		InstanceLimit: s.instanceLimitFromSubscription(subscription),
 	}
 	if subscription.GetExpiresTime() != nil {
 		expiresAt := subscription.GetExpiresTime().AsTime()
@@ -410,7 +406,10 @@ func verifiedState(subscription *v1pb.Subscription) *VerifiedState {
 	return state
 }
 
-func instanceLimitFromSubscription(subscription *v1pb.Subscription) int {
+func (s *LicenseService) instanceLimitFromSubscription(subscription *v1pb.Subscription) int {
+	if s.isSelfHostedFree(subscription.Plan) {
+		return math.MaxInt
+	}
 	if subscription.Instances > 0 {
 		return int(subscription.Instances)
 	}
@@ -423,11 +422,11 @@ func instanceLimitFromSubscription(subscription *v1pb.Subscription) int {
 
 // GetActivatedInstanceLimit returns the activated instance limit for the current subscription.
 func (s *LicenseService) GetActivatedInstanceLimit(ctx context.Context, workspaceID string) int {
-	limit := s.LoadEffectiveSubscription(ctx, workspaceID).ActiveInstances
-	if limit < 0 {
+	subscription := s.LoadEffectiveSubscription(ctx, workspaceID)
+	if s.isSelfHostedFree(subscription.Plan) || subscription.ActiveInstances < 0 {
 		return math.MaxInt
 	}
-	return int(limit)
+	return int(subscription.ActiveInstances)
 }
 
 func isUnifiedInstanceLimit(instanceLimit, activatedInstanceLimit int) bool {

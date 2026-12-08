@@ -43,7 +43,7 @@ const mocks = vi.hoisted(() => {
   };
   // Plan-feature flags consumed via `useSQLEditorFeature`. Default ON for
   // render-path tests; individual tests flip to false to exercise gating.
-  const features = { batchQuery: true, databaseGroups: true };
+  const features = { batchQuery: true, databaseGroups: true, showEntries: true };
   const uiStore = { showConnectionPanel: true, asidePanelTab: "SCHEMA" };
   const databaseStore = {
     batchGetOrFetchDatabases: vi.fn().mockResolvedValue([]),
@@ -146,6 +146,10 @@ vi.mock("@/stores/app", () => ({
     (selector: (state: unknown) => unknown) => selector(mocks.appStore),
     { getState: () => mocks.appStore, subscribe: () => () => {} }
   ),
+}));
+
+vi.mock("@/hooks/useFeatureEntryVisible", () => ({
+  useFeatureEntryVisible: () => mocks.features.showEntries,
 }));
 
 vi.mock("@/modules/sql-editor/store/tab", () => ({
@@ -440,6 +444,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   // Reset feature flags default to true for render-path tests.
   mocks.features.batchQuery = true;
+  mocks.features.showEntries = true;
   mocks.features.databaseGroups = true;
   mocks.tabStore.supportBatchMode = true;
   mocks.tabStore.isInBatchMode = false;
@@ -550,6 +555,23 @@ describe("ConnectionPane", () => {
       "[data-testid='tab-trigger-DATABASE-GROUP']"
     ) as HTMLButtonElement;
     expect(trigger.disabled).toBe(true);
+    unmount();
+  });
+
+  test("opens the databases tab when a saved group selection is unavailable", () => {
+    mocks.features.showEntries = false;
+    mocks.features.batchQuery = false;
+    mocks.features.databaseGroups = false;
+    mocks.tabStore.currentTab.batchQueryContext = {
+      databases: [],
+      databaseGroups: ["projects/p/databaseGroups/g"],
+    };
+    const { container, render, unmount } = renderIntoContainer(
+      <ConnectionPane show={true} onMissingFeature={() => {}} />
+    );
+    render();
+    expect(container.querySelector("[data-testid='tabs']")?.getAttribute("data-value")).toBe("DATABASE");
+    expect(container.querySelector("[data-testid='tab-trigger-DATABASE-GROUP']")).toBeNull();
     unmount();
   });
 });

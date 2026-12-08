@@ -64,7 +64,7 @@ export function FeatureAttention({
     !hasFeature ||
     instanceMissingLicense ||
     (!instance && existInstanceWithoutLicense);
-  if (!show) return null;
+  if (!show || isSaaSMode === false) return null;
 
   const isWarning = !hasFeature;
   const featureKey = PlanFeature[feature].split(".").join("-");
@@ -81,25 +81,16 @@ export function FeatureAttention({
     const requiredPlanLabel = t(
       `subscription.plan.${PlanType[requiredPlan].toLowerCase()}.title`
     );
-    if (isSaaSMode) {
-      const startTrial = isTrialing
-        ? ""
-        : t("subscription.trial-for-days", { days: trialingDays });
-      requirementText =
-        requiredPlan === PlanType.FREE && featureIncludedInPlan
-          ? startTrial
-          : t("subscription.required-plan-with-trial", {
-              requiredPlan: requiredPlanLabel,
-              startTrial,
-            });
-    } else {
-      requirementText =
-        requiredPlan === PlanType.FREE
-          ? t("subscription.disabled-feature")
-          : t("subscription.require-subscription", {
-              requiredPlan: requiredPlanLabel,
-            });
-    }
+    const startTrial = isTrialing
+      ? ""
+      : t("subscription.trial-for-days", { days: trialingDays });
+    requirementText =
+      requiredPlan === PlanType.FREE && featureIncludedInPlan
+        ? startTrial
+        : t("subscription.required-plan-with-trial", {
+            requiredPlan: requiredPlanLabel,
+            startTrial,
+          });
   } else {
     requirementText = t(
       "subscription.instance-assignment.missing-license-attention"
@@ -111,14 +102,14 @@ export function FeatureAttention({
   const canManageSubscription = hasWorkspacePermissionV2(
     "bb.subscription.manage"
   );
-  const canOfferTrial = isSaaSMode && canStartTrial && !trialRejected;
+  const canOfferTrial = canStartTrial && !trialRejected;
   const hasPermission = canOfferTrial
     ? canManageSubscription
     : canManageSettings || (trialRejected && canManageSubscription);
 
   let actionText = "";
   if (hasPermission) {
-    if (!hasFeature && isSaaSMode) {
+    if (!hasFeature) {
       actionText = canOfferTrial
         ? t("subscription.plan.try")
         : trialRejected
@@ -129,7 +120,6 @@ export function FeatureAttention({
                 days: trialingDays,
               });
     } else if (
-      hasFeature &&
       !hasUnifiedInstanceLicense &&
       hasWorkspacePermissionV2("bb.instances.update")
     ) {

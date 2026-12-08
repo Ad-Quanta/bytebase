@@ -10,6 +10,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { FeatureBadge } from "@/components/FeatureBadge";
 import { Button } from "@/components/ui/button";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import { REQUEST_ROLE_REQUIRED_PERMISSIONS } from "@/modules/access-control/requestRoleButton";
 import { useAppStore } from "@/stores/app";
 import { BASIC_WORKSPACE_PERMISSIONS, type Permission } from "@/types/iam";
@@ -170,6 +171,9 @@ export function PermissionDeniedFallback({
     subscriptionPlan,
     PlanFeature.FEATURE_REQUEST_ROLE_WORKFLOW
   );
+  const showRoleRequests = useFeatureEntryVisible(
+    PlanFeature.FEATURE_REQUEST_ROLE_WORKFLOW
+  );
   const requestRolePermissionAccess = usePermissionAccess(project);
   const canRequestRole = useMemo(
     () =>
@@ -190,6 +194,7 @@ export function PermissionDeniedFallback({
       ? missedBasicPermissions
       : missedPermissions;
   const showRequestRole =
+    showRoleRequests &&
     enableRequestRole &&
     missedBasicPermissions.length === 0 &&
     !!project &&

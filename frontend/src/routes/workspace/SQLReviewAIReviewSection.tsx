@@ -18,6 +18,7 @@ import {
   useServerState,
   useWorkspaceResourceName,
 } from "@/hooks/useAppState";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import {
   AI_ASSISTANT_PRODUCT_INTRO,
   PRODUCT_INTRO_QUERY_KEY,
@@ -131,6 +132,9 @@ export function SQLReviewAIReviewSection({
   // The AI review is an Enterprise feature: without it the review is off,
   // whatever the switch says.
   const licensed = usePlanFeature(PlanFeature.FEATURE_AI_SQL_REVIEW);
+  const showAIReview = useFeatureEntryVisible(
+    PlanFeature.FEATURE_AI_SQL_REVIEW
+  );
   const reviewOn = licensed && aiReview.aiEnabled && aiReview.enabled;
   // AI is turned on in the general settings, whose AI section shows its
   // controls only to a user who can open that page and read the AI setting.
@@ -139,6 +143,8 @@ export function SQLReviewAIReviewSection({
     hasWorkspacePermissionV2("bb.settings.set") &&
     hasWorkspacePermissionV2("bb.settings.get") &&
     hasWorkspacePermissionV2("bb.settings.getWorkspaceProfile");
+
+  if (!showAIReview) return null;
 
   return (
     <FormSection

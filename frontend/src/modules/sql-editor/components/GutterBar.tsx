@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { useAppProject } from "@/hooks/useAppProject";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import type { AsidePanelTab } from "@/modules/sql-editor/store";
 import { useSQLEditorStore } from "@/modules/sql-editor/store";
 import { useSQLEditorEditorState } from "@/modules/sql-editor/store/editor";
+import { PlanFeature } from "@/types/proto-es/v1/subscription_service_pb";
 import { TabItem } from "./TabItem";
 
 /**
@@ -17,12 +19,14 @@ export function GutterBar() {
 
   const resolvedProject = useAppProject(projectName);
   const project = projectName ? resolvedProject : undefined;
+  const showAccess = useFeatureEntryVisible(PlanFeature.FEATURE_JIT);
+  const showAccessTab = showAccess && project?.allowJustInTimeAccess;
 
   useEffect(() => {
-    if (asidePanelTab === "ACCESS" && !project?.allowJustInTimeAccess) {
+    if (asidePanelTab === "ACCESS" && !showAccessTab) {
       setAsidePanelTab("SAVED_QUERY");
     }
-  }, [asidePanelTab, project?.allowJustInTimeAccess, setAsidePanelTab]);
+  }, [asidePanelTab, showAccessTab, setAsidePanelTab]);
 
   const handleClickTab = (target: AsidePanelTab) => {
     setAsidePanelTab(target);
@@ -37,7 +41,7 @@ export function GutterBar() {
         />
         <TabItem tab="SCHEMA" onClick={() => handleClickTab("SCHEMA")} />
         <TabItem tab="HISTORY" onClick={() => handleClickTab("HISTORY")} />
-        {project?.allowJustInTimeAccess && (
+        {showAccessTab && (
           <TabItem tab="ACCESS" onClick={() => handleClickTab("ACCESS")} />
         )}
       </div>

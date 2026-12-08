@@ -23,6 +23,7 @@ import { useCommonSearchScopeOptions } from "@/components/useCommonSearchScopeOp
 import { useAppDatabase } from "@/hooks/useAppDatabase";
 import { useAppProject } from "@/hooks/useAppProject";
 import { useCurrentUser } from "@/hooks/useAppState";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import type { DatabaseFilter } from "@/lib/databaseFilter";
 import { normalizeInstanceName } from "@/lib/resourceName";
 import { getConnectionForSQLEditorTab } from "@/lib/sqlEditorConnection";
@@ -153,6 +154,13 @@ function ConnectionPaneInner({ show, onMissingFeature }: Props) {
   const hasDatabaseGroupFeature = useSQLEditorFeature(
     PlanFeature.FEATURE_DATABASE_GROUPS
   );
+  const showDatabaseGroups = useFeatureEntryVisible(
+    PlanFeature.FEATURE_DATABASE_GROUPS
+  );
+  const showBatchQuery = useFeatureEntryVisible(
+    PlanFeature.FEATURE_BATCH_QUERY
+  );
+  const showDatabaseGroupTab = showDatabaseGroups && showBatchQuery;
 
   // Paywall triggers go to the parent (lifted out of this subtree so the
   // FeatureModal portal isn't a descendant of the Sheet's portal).
@@ -546,26 +554,28 @@ function ConnectionPaneInner({ show, onMissingFeature }: Props) {
       {currentTab && <Separator className="my-3" />}
 
       <Tabs
-        value={selectionMode}
+        value={showDatabaseGroupTab ? selectionMode : "DATABASE"}
         onValueChange={(v) => setSelectionMode(v as SelectionMode)}
         className="px-4"
       >
         <TabsList>
           <TabsTrigger value="DATABASE">{t("common.databases")}</TabsTrigger>
-          <TabsTrigger
-            value="DATABASE-GROUP"
-            disabled={!hasBatchQueryFeature || !hasDatabaseGroupFeature}
-          >
-            <Tooltip
-              content={
-                hasBatchQueryFeature && hasDatabaseGroupFeature
-                  ? ""
-                  : t("subscription.contact-to-upgrade")
-              }
+          {showDatabaseGroupTab && (
+            <TabsTrigger
+              value="DATABASE-GROUP"
+              disabled={!hasBatchQueryFeature || !hasDatabaseGroupFeature}
             >
-              {t("common.database-group")}
-            </Tooltip>
-          </TabsTrigger>
+              <Tooltip
+                content={
+                  hasBatchQueryFeature && hasDatabaseGroupFeature
+                    ? ""
+                    : t("subscription.contact-to-upgrade")
+                }
+              >
+                {t("common.database-group")}
+              </Tooltip>
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/*

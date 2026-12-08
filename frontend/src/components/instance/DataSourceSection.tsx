@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormFieldGroup } from "@/components/ui/form";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import { useAppStore } from "@/stores/app";
 import { DATASOURCE_READONLY_USER_NAME } from "@/types";
 import { Engine } from "@/types/proto-es/v1/common_pb";
@@ -11,6 +12,7 @@ import {
   DataSourceType,
   Vendor,
 } from "@/types/proto-es/v1/instance_service_pb";
+import { PlanFeature } from "@/types/proto-es/v1/subscription_service_pb";
 import { CreateDataSourceExample } from "./CreateDataSourceExample";
 import type { EditDataSource } from "./common";
 import { createDataSourceDraft } from "./common";
@@ -48,6 +50,10 @@ export function DataSourceSection({
     checkDataSource,
     isEditing,
   } = ctx;
+  const showReadOnlySources = useFeatureEntryVisible(
+    PlanFeature.FEATURE_INSTANCE_READ_ONLY_CONNECTION,
+    instance
+  );
 
   // Only the open tab renders its own field errors, and any data source that
   // fails the check disables Update from anywhere. Say which tab to open —
@@ -145,9 +151,11 @@ export function DataSourceSection({
   // (creatable via the API), which must stay reachable.
   const showDataSourceTabs =
     !isCreating &&
-    (basicInfo.engine !== Engine.DYNAMODB || hasReadOnlyDataSource);
+    (hasReadOnlyDataSource ||
+      (showReadOnlySources && basicInfo.engine !== Engine.DYNAMODB));
 
-  const showROTips = showDataSourceTabs && !hasReadOnlyDataSource;
+  const showROTips =
+    showReadOnlySources && showDataSourceTabs && !hasReadOnlyDataSource;
 
   return (
     <FormFieldGroup density="compact">
@@ -212,7 +220,7 @@ export function DataSourceSection({
               {t("common.read-only")}
             </span>
           )}
-          {allowEdit && (
+          {allowEdit && showReadOnlySources && (
             <Button
               type="button"
               appearance="secondary"

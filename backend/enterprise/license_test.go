@@ -30,6 +30,23 @@ func newTestLicenseService(sub *v1pb.Subscription) *LicenseService {
 	return s
 }
 
+func TestFreePlanInstanceLimitsAndMasking(t *testing.T) {
+	ctx := context.Background()
+	const workspace = "test-workspace"
+	service := newTestLicenseService(&v1pb.Subscription{Plan: v1pb.PlanType_FREE})
+	instance := &store.InstanceMessage{Metadata: &storepb.Instance{}}
+
+	require.Equal(t, math.MaxInt, service.GetInstanceLimit(ctx, workspace))
+	require.Equal(t, math.MaxInt, service.GetActivatedInstanceLimit(ctx, workspace))
+	require.NoError(t, service.IsFeatureEnabledForInstance(ctx, workspace, v1pb.PlanFeature_FEATURE_DATA_MASKING, instance))
+	require.Error(t, service.IsFeatureEnabled(ctx, workspace, v1pb.PlanFeature_FEATURE_DATA_CLASSIFICATION))
+
+	service.saas = true
+	require.Equal(t, instanceLimitValues[v1pb.PlanType_FREE], service.GetInstanceLimit(ctx, workspace))
+	require.Zero(t, service.GetActivatedInstanceLimit(ctx, workspace))
+	require.Error(t, service.IsFeatureEnabledForInstance(ctx, workspace, v1pb.PlanFeature_FEATURE_DATA_MASKING, instance))
+}
+
 func TestIsUnifiedInstanceLimit(t *testing.T) {
 	tests := []struct {
 		name           string
@@ -306,7 +323,7 @@ func TestGetUserLimitUncached(t *testing.T) {
 	require.NoError(t, err)
 	require.WithinDuration(t, expiresAt, *state.ExpiresAt, time.Second)
 	require.Equal(t, userLimitValues[v1pb.PlanType_FREE], state.UserLimit)
-	require.Equal(t, instanceLimitValues[v1pb.PlanType_FREE], state.InstanceLimit)
+	require.Equal(t, math.MaxInt, state.InstanceLimit)
 
 	require.NoError(t, s.UpdateLicense(ctx, "ws-a", "not-a-license"))
 	_, err = licenseService.GetVerifiedStateUncached(ctx, "ws-a")

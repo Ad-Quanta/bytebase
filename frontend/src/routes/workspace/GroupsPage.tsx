@@ -15,6 +15,7 @@ import { router } from "@/app/router";
 import { SETTING_ROUTE_WORKSPACE_GENERAL } from "@/app/router/handles";
 import { ComponentPermissionGuard } from "@/components/ComponentPermissionGuard";
 import { FeatureBadge } from "@/components/FeatureBadge";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import { HighlightLabelText } from "@/components/HighlightLabelText";
 import { RouterLink } from "@/components/RouterLink";
 import { UserCell } from "@/components/UserCell";
@@ -1230,18 +1231,20 @@ export function GroupsPage() {
           onChange={(e) => setGroupSearchText(e.target.value)}
         />
         <div className="flex items-center gap-x-2">
-          <Button
-            appearance="outline"
-            disabled={!hasDirectorySyncFeature || !canAccessSettings}
-            onClick={() => setShowAadSyncDrawer(true)}
-          >
-            <Settings className="h-4 w-4 mr-1" />
-            <FeatureBadge
-              feature={PlanFeature.FEATURE_DIRECTORY_SYNC}
-              clickable={false}
-            />
-            {t("settings.members.entra-sync.self")}
-          </Button>
+          <FeatureEntry feature={PlanFeature.FEATURE_DIRECTORY_SYNC}>
+            <Button
+              appearance="outline"
+              disabled={!hasDirectorySyncFeature || !canAccessSettings}
+              onClick={() => setShowAadSyncDrawer(true)}
+            >
+              <Settings className="h-4 w-4 mr-1" />
+              <FeatureBadge
+                feature={PlanFeature.FEATURE_DIRECTORY_SYNC}
+                clickable={false}
+              />
+              {t("settings.members.entra-sync.self")}
+            </Button>
+          </FeatureEntry>
           {workspaceDomains.length === 0 ? (
             <Tooltip
               content={

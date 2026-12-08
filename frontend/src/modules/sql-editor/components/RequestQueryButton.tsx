@@ -5,6 +5,7 @@ import { FeatureBadge } from "@/components/FeatureBadge";
 import { PermissionGuard } from "@/components/PermissionGuard";
 import { Button } from "@/components/ui/button";
 import { useAppProject } from "@/hooks/useAppProject";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import { cn } from "@/lib/utils";
 import { RequestRoleSheet } from "@/modules/access-control/RequestRoleSheet";
 import { getQueryAccessRequest } from "@/modules/sql-editor/model/queryAccessRequest";
@@ -78,6 +79,9 @@ export function RequestQueryButton({
   const hasRequestFeature = useAppStore((s) =>
     request ? s.hasFeature(request.requiredFeature) : false
   );
+  const showRequest = useFeatureEntryVisible(
+    request?.requiredFeature ?? PlanFeature.FEATURE_UNSPECIFIED
+  );
 
   const missingResources = useMemo((): DatabaseResource[] => {
     const resources: DatabaseResource[] = [];
@@ -116,7 +120,7 @@ export function RequestQueryButton({
     }
   };
 
-  if (!request) {
+  if (!request || !showRequest) {
     return null;
   }
   const { requiredPermission, requiredFeature } = request;

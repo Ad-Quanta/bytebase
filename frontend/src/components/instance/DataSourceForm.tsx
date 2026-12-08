@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/stores/app";
 import { Engine } from "@/types/proto-es/v1/common_pb";
@@ -43,7 +44,10 @@ import {
   SASLConfigSchema,
   Vendor,
 } from "@/types/proto-es/v1/instance_service_pb";
-import { PlanType } from "@/types/proto-es/v1/subscription_service_pb";
+import {
+  PlanFeature,
+  PlanType,
+} from "@/types/proto-es/v1/subscription_service_pb";
 import { onlyAllowNumber } from "@/utils";
 import { CredentialSourceForm } from "./CredentialSourceForm";
 import {
@@ -203,6 +207,10 @@ export function DataSourceForm({
     needsKeytabResupply,
     dataSourceResetEvent,
   } = ctx;
+  const showExternalSecrets = useFeatureEntryVisible(
+    PlanFeature.FEATURE_EXTERNAL_SECRET_MANAGER,
+    instance
+  );
 
   const isNeon =
     basicInfo.engine === Engine.POSTGRES && basicInfo.vendor === Vendor.NEON;
@@ -717,24 +725,33 @@ export function DataSourceForm({
     },
   ];
 
-  const secretOptions = passwordSourceOptions.map((item) => ({
-    value: `secret:${item.value}`,
-    label: (
-      <span className="flex items-center gap-x-1.5">
-        {item.value ===
-        DataSourceExternalSecret_SecretType.SECRET_TYPE_UNSPECIFIED
-          ? t("common.password")
-          : item.label}
-        {item.value !==
-          DataSourceExternalSecret_SecretType.SECRET_TYPE_UNSPECIFIED &&
-          currentPlan === PlanType.FREE && (
-            <span className="rounded-xs border border-current px-1.5 py-0.5 text-xs">
-              Pro
-            </span>
-          )}
-      </span>
-    ),
-  }));
+  const secretOptions = passwordSourceOptions
+    .filter(
+      (item) =>
+        showExternalSecrets ||
+        item.value === passwordType ||
+        item.value ===
+          DataSourceExternalSecret_SecretType.SECRET_TYPE_UNSPECIFIED
+    )
+    .map((item) => ({
+      value: `secret:${item.value}`,
+      label: (
+        <span className="flex items-center gap-x-1.5">
+          {item.value ===
+          DataSourceExternalSecret_SecretType.SECRET_TYPE_UNSPECIFIED
+            ? t("common.password")
+            : item.label}
+          {item.value !==
+            DataSourceExternalSecret_SecretType.SECRET_TYPE_UNSPECIFIED &&
+            isSaaSMode &&
+            currentPlan === PlanType.FREE && (
+              <span className="rounded-xs border border-current px-1.5 py-0.5 text-xs">
+                Pro
+              </span>
+            )}
+        </span>
+      ),
+    }));
 
   const authenticationOptions = supportedAuthenticationTypes.flatMap((item) =>
     item.value === DataSource_AuthenticationType.PASSWORD

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WORKSPACE_ROUTE_SQL_REVIEW } from "@/app/router/handles";
 import { FeatureAttention } from "@/components/FeatureAttention";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import { ProjectPageLayout } from "@/components/ProjectPageLayout";
 import { RouterLink } from "@/components/RouterLink";
 import {
@@ -321,55 +322,61 @@ export function ProjectSQLReviewPage({ projectId }: { projectId: string }) {
           )}
         </FormSection>
       )}
-      <FormSection
-        className={centered}
-        layout="single-column"
-        padding="none"
-        title={t("sql-review.ai-review.self")}
-        description={t("sql-review.ai-review.project-description")}
-      >
-        {!licensed && (
-          <FeatureAttention
-            feature={PlanFeature.FEATURE_AI_SQL_REVIEW}
-            compact
-          />
-        )}
-        <FormFieldGroup>
-          <SwitchRow
-            className="rounded-sm border border-block-border px-4 py-3"
-            title={t("sql-review.ai-review.enable.self")}
-            description={
-              <>
-                {t("sql-review.ai-review.set-for-workspace")}
-                {canViewWorkspaceRules && (
-                  <>
-                    {" "}
-                    <RouterLink
-                      to={{ name: WORKSPACE_ROUTE_SQL_REVIEW }}
-                      className="text-accent hover:underline"
-                    >
-                      {t("sql-review.ai-review.view-workspace-setting")}
-                    </RouterLink>
-                  </>
-                )}
-              </>
-            }
-            checked={aiReviewOn}
-            onCheckedChange={() => {}}
-            readOnly
-          />
-          {aiReviewOn && (
-            <ReviewAIPolicyField
-              policy={aiReviewPolicy}
-              standardRules={sqlReviewV2}
-              placeholder={t("sql-review.ai-review.policy.project-placeholder")}
-              title={t("sql-review.ai-review.policy.project-self")}
-              description={t("sql-review.ai-review.policy.project-description")}
-              emptyText={t("sql-review.ai-review.policy.project-none")}
+      <FeatureEntry feature={PlanFeature.FEATURE_AI_SQL_REVIEW}>
+        <FormSection
+          className={centered}
+          layout="single-column"
+          padding="none"
+          title={t("sql-review.ai-review.self")}
+          description={t("sql-review.ai-review.project-description")}
+        >
+          {!licensed && (
+            <FeatureAttention
+              feature={PlanFeature.FEATURE_AI_SQL_REVIEW}
+              compact
             />
           )}
-        </FormFieldGroup>
-      </FormSection>
+          <FormFieldGroup>
+            <SwitchRow
+              className="rounded-sm border border-block-border px-4 py-3"
+              title={t("sql-review.ai-review.enable.self")}
+              description={
+                <>
+                  {t("sql-review.ai-review.set-for-workspace")}
+                  {canViewWorkspaceRules && (
+                    <>
+                      {" "}
+                      <RouterLink
+                        to={{ name: WORKSPACE_ROUTE_SQL_REVIEW }}
+                        className="text-accent hover:underline"
+                      >
+                        {t("sql-review.ai-review.view-workspace-setting")}
+                      </RouterLink>
+                    </>
+                  )}
+                </>
+              }
+              checked={aiReviewOn}
+              onCheckedChange={() => {}}
+              readOnly
+            />
+            {aiReviewOn && (
+              <ReviewAIPolicyField
+                policy={aiReviewPolicy}
+                standardRules={sqlReviewV2}
+                placeholder={t(
+                  "sql-review.ai-review.policy.project-placeholder"
+                )}
+                title={t("sql-review.ai-review.policy.project-self")}
+                description={t(
+                  "sql-review.ai-review.policy.project-description"
+                )}
+                emptyText={t("sql-review.ai-review.policy.project-none")}
+              />
+            )}
+          </FormFieldGroup>
+        </FormSection>
+      </FeatureEntry>
 
       {isDirty && (
         <StickyActionFooter

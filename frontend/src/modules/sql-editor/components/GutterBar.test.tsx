@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   useTranslation: vi.fn(() => ({ t: (key: string) => key })),
   // Zustand editor store project name.
   project: "projects/test" as string,
+  showAccessFeature: true,
   // useAppProject (app store) return value.
   projectData: { allowJustInTimeAccess: false } as {
     allowJustInTimeAccess: boolean;
@@ -29,6 +30,10 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("@/hooks/useAppProject", () => ({
   useAppProject: () => mocks.projectData,
+}));
+
+vi.mock("@/hooks/useFeatureEntryVisible", () => ({
+  useFeatureEntryVisible: () => mocks.showAccessFeature,
 }));
 
 vi.mock("@/modules/sql-editor/store/editor", () => ({
@@ -87,6 +92,7 @@ const renderIntoContainer = (element: ReactElement) => {
 beforeEach(async () => {
   vi.clearAllMocks();
   mocks.project = "projects/test";
+  mocks.showAccessFeature = true;
   mocks.projectData = { allowJustInTimeAccess: false };
   mocks.state.asidePanelTab = "SAVED_QUERY";
   mocks.routerResolve.mockReturnValue({ href: "/workspace/home" });
@@ -94,6 +100,17 @@ beforeEach(async () => {
 });
 
 describe("GutterBar", () => {
+  test("hides ACCESS when JIT is unavailable even if the project allows it", () => {
+    mocks.projectData = { allowJustInTimeAccess: true };
+    mocks.showAccessFeature = false;
+    mocks.state.asidePanelTab = "ACCESS";
+    const { container, render, unmount } = renderIntoContainer(<GutterBar />);
+    render();
+    expect(container.querySelectorAll("button")).toHaveLength(3);
+    expect(mocks.setAsidePanelTab).toHaveBeenCalledWith("SAVED_QUERY");
+    unmount();
+  });
+
   test("renders 3 tabs when project does not allow JIT access", () => {
     mocks.projectData = { allowJustInTimeAccess: false };
     const { container, render, unmount } = renderIntoContainer(<GutterBar />);

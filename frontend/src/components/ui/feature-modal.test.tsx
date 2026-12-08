@@ -189,7 +189,7 @@ beforeEach(async () => {
 });
 
 describe("FeatureModal", () => {
-  test("keeps the requirement and dismiss action without offering a trial on self-hosted deployments", () => {
+  test("keeps the dismiss action without an upgrade message on self-hosted deployments", () => {
     mocks.useAppStore.mockImplementation(
       (selector: (state: Record<string, unknown>) => unknown) =>
         selector({
@@ -214,7 +214,7 @@ describe("FeatureModal", () => {
 
     render();
 
-    expect(container.textContent).toContain("subscription.require-subscription");
+    expect(container.textContent).not.toContain("subscription.require-subscription");
     expect(container.textContent).toContain("common.ok");
     expect(container.textContent).not.toContain("trial");
     unmount();

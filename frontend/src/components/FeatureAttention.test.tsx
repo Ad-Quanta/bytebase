@@ -136,7 +136,7 @@ beforeEach(async () => {
 });
 
 describe("FeatureAttention", () => {
-  test("shows the plan requirement without a trial offer on self-hosted deployments", () => {
+  test("hides unavailable feature notices on self-hosted deployments", () => {
     mocks.useServerState.mockReturnValue({
       isSaaSMode: false,
       totalInstanceCount: 0,
@@ -148,8 +148,7 @@ describe("FeatureAttention", () => {
 
     render();
 
-    expect(container.textContent).toContain("subscription.require-subscription");
-    expect(container.textContent).not.toContain("trial");
+    expect(container.textContent).toBe("");
     expect(container.querySelector("button")).toBeNull();
     unmount();
   });

@@ -3,6 +3,7 @@ import { cloneDeep, head, isEqual, isUndefined, omitBy, pick } from "lodash-es";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { useShallow } from "zustand/react/shallow";
+import { useFeatureEntryVisible } from "@/hooks/useFeatureEntryVisible";
 import {
   extractSavedQueryConnection,
   isConnectedSQLEditorTab,
@@ -789,11 +790,14 @@ export const useIsDisconnected = (): boolean =>
 /**
  * Batch query mode flags. Derived from current tab + feature gates.
  */
-export const useSupportBatchMode = (): boolean =>
-  useSQLEditorTabsStore((s) => {
+export const useSupportBatchMode = (): boolean => {
+  const showBatchMode = useFeatureEntryVisible(PlanFeature.FEATURE_BATCH_QUERY);
+  const isSavedQuery = useSQLEditorTabsStore((s) => {
     const tab = s.tabsById.get(s.currentTabId);
     return tab?.mode === "SAVED_QUERY";
   });
+  return showBatchMode && isSavedQuery;
+};
 
 export const useIsInBatchMode = (): boolean =>
   useSQLEditorTabsStore((s) => {

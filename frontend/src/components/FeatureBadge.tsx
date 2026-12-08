@@ -61,6 +61,11 @@ export function FeatureBadge({
   const minimumPlan = useAppStore((state) =>
     state.getMinimumRequiredPlan(feature)
   );
+  const hideUnavailable = useAppStore(
+    (state) => state.serverInfo?.saas === false
+  );
+
+  if (hideUnavailable && (!hasFeature || instanceMissingLicense)) return null;
 
   if (instanceMissingLicense) {
     return (

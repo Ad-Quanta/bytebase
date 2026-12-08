@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from "uuid";
 import { FeatureBadge } from "@/components/FeatureBadge";
+import { FeatureEntry } from "@/components/FeatureEntry";
 import {
   BUILTIN_EDITOR_THEMES,
   type EditorThemeOption,
@@ -422,94 +423,139 @@ export const SQLEditorSection = forwardRef<
   return (
     <FormSection id="security" title={title}>
       <FormFieldGroup>
-        {/* Allow Download toggle */}
-        <PermissionGuard permissions={["bb.policies.update"]} display="block">
-          <FormField
-            title={
-              <span className="w-full inline-flex items-center gap-x-2">
-                <Switch
-                  checked={!state.disableDownload}
-                  disabled={!canUpdatePolicy || !hasQueryPolicyFeature}
-                  onCheckedChange={(checked) =>
-                    handleToggle("disableDownload", !checked)
-                  }
-                />
-                {t("settings.general.workspace.allow-download.self")}
-                <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
-              </span>
-            }
-            description={t(
-              "settings.general.workspace.allow-download.description"
-            )}
-          />
-        </PermissionGuard>
+        <FeatureEntry feature={PlanFeature.FEATURE_QUERY_POLICY}>
+          {/* Allow Download toggle */}
+          <PermissionGuard permissions={["bb.policies.update"]} display="block">
+            <FormField
+              title={
+                <span className="w-full inline-flex items-center gap-x-2">
+                  <Switch
+                    checked={!state.disableDownload}
+                    disabled={!canUpdatePolicy || !hasQueryPolicyFeature}
+                    onCheckedChange={(checked) =>
+                      handleToggle("disableDownload", !checked)
+                    }
+                  />
+                  {t("settings.general.workspace.allow-download.self")}
+                  <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
+                </span>
+              }
+              description={t(
+                "settings.general.workspace.allow-download.description"
+              )}
+            />
+          </PermissionGuard>
 
-        {/* Data Copy toggle */}
-        <PermissionGuard permissions={["bb.policies.update"]} display="block">
-          <FormField
-            title={
-              <span className="w-full inline-flex items-center gap-x-2">
-                <Switch
-                  checked={!state.disableCopyData}
-                  disabled={!canUpdatePolicy || !hasRestrictCopyingDataFeature}
-                  onCheckedChange={(checked) =>
-                    handleToggle("disableCopyData", !checked)
-                  }
-                />
-                {t("settings.general.workspace.data-copy")}
-                <FeatureBadge
-                  feature={PlanFeature.FEATURE_RESTRICT_COPYING_DATA}
-                />
-              </span>
-            }
-          />
-        </PermissionGuard>
+          <FeatureEntry feature={PlanFeature.FEATURE_RESTRICT_COPYING_DATA}>
+            {/* Data Copy toggle */}
+            <PermissionGuard
+              permissions={["bb.policies.update"]}
+              display="block"
+            >
+              <FormField
+                title={
+                  <span className="w-full inline-flex items-center gap-x-2">
+                    <Switch
+                      checked={!state.disableCopyData}
+                      disabled={
+                        !canUpdatePolicy || !hasRestrictCopyingDataFeature
+                      }
+                      onCheckedChange={(checked) =>
+                        handleToggle("disableCopyData", !checked)
+                      }
+                    />
+                    {t("settings.general.workspace.data-copy")}
+                    <FeatureBadge
+                      feature={PlanFeature.FEATURE_RESTRICT_COPYING_DATA}
+                    />
+                  </span>
+                }
+              />
+            </PermissionGuard>
+          </FeatureEntry>
+          {/* Allow Admin Data Source toggle */}
+          <PermissionGuard permissions={["bb.policies.update"]} display="block">
+            <FormField
+              title={
+                <span className="w-full inline-flex items-center gap-x-2">
+                  <Switch
+                    checked={state.allowAdminDataSource}
+                    disabled={!canUpdatePolicy || !hasQueryPolicyFeature}
+                    onCheckedChange={(checked) =>
+                      handleToggle("allowAdminDataSource", checked)
+                    }
+                  />
+                  {t("settings.general.workspace.allow-admin-data-source.self")}
+                  <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
+                </span>
+              }
+              description={t(
+                "settings.general.workspace.allow-admin-data-source.description"
+              )}
+            />
+          </PermissionGuard>
 
-        {/* Allow Admin Data Source toggle */}
-        <PermissionGuard permissions={["bb.policies.update"]} display="block">
-          <FormField
-            title={
-              <span className="w-full inline-flex items-center gap-x-2">
-                <Switch
-                  checked={state.allowAdminDataSource}
-                  disabled={!canUpdatePolicy || !hasQueryPolicyFeature}
-                  onCheckedChange={(checked) =>
-                    handleToggle("allowAdminDataSource", checked)
-                  }
-                />
-                {t("settings.general.workspace.allow-admin-data-source.self")}
-                <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
-              </span>
-            }
-            description={t(
-              "settings.general.workspace.allow-admin-data-source.description"
-            )}
-          />
-        </PermissionGuard>
+          {/* Maximum SQL Result Size (MB) */}
+          {canGetWorkspaceProfile && (
+            <PermissionGuard
+              permissions={["bb.settings.setWorkspaceProfile"]}
+              display="block"
+            >
+              <FormField
+                title={
+                  <span className="flex flex-row justify-start items-center gap-x-2">
+                    {t(
+                      "settings.general.workspace.maximum-sql-result.size.self"
+                    )}
+                    <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
+                  </span>
+                }
+                description={
+                  <>
+                    {t(
+                      "settings.general.workspace.maximum-sql-result.size.description"
+                    )}{" "}
+                    <span className="font-semibold! textinfolabel">
+                      {t(
+                        "settings.general.workspace.maximum-sql-result.size.default",
+                        { limit: DEFAULT_MAX_RESULT_SIZE_IN_MB }
+                      )}
+                    </span>
+                  </>
+                }
+              >
+                <div className="w-full flex flex-row justify-start items-center gap-4">
+                  <NumberInput
+                    className="w-60"
+                    value={state.maximumResultSize}
+                    min={1}
+                    disabled={!hasQueryPolicyFeature || !canSetWorkspaceProfile}
+                    onValueChange={(v) =>
+                      handleNumberInput("maximumResultSize", v)
+                    }
+                    suffix="MB"
+                  />
+                </div>
+              </FormField>
+            </PermissionGuard>
+          )}
 
-        {/* Maximum SQL Result Size (MB) */}
-        {canGetWorkspaceProfile && (
-          <PermissionGuard
-            permissions={["bb.settings.setWorkspaceProfile"]}
-            display="block"
-          >
+          {/* Maximum SQL Result Rows */}
+          <PermissionGuard permissions={["bb.policies.update"]} display="block">
             <FormField
               title={
                 <span className="flex flex-row justify-start items-center gap-x-2">
-                  {t("settings.general.workspace.maximum-sql-result.size.self")}
+                  {t("settings.general.workspace.maximum-sql-result.rows.self")}
                   <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
                 </span>
               }
               description={
                 <>
                   {t(
-                    "settings.general.workspace.maximum-sql-result.size.description"
+                    "settings.general.workspace.maximum-sql-result.rows.description"
                   )}{" "}
                   <span className="font-semibold! textinfolabel">
-                    {t(
-                      "settings.general.workspace.maximum-sql-result.size.default",
-                      { limit: DEFAULT_MAX_RESULT_SIZE_IN_MB }
-                    )}
+                    {t("settings.general.workspace.no-limit")}
                   </span>
                 </>
               }
@@ -517,96 +563,64 @@ export const SQLEditorSection = forwardRef<
               <div className="w-full flex flex-row justify-start items-center gap-4">
                 <NumberInput
                   className="w-60"
-                  value={state.maximumResultSize}
-                  min={1}
-                  disabled={!hasQueryPolicyFeature || !canSetWorkspaceProfile}
+                  value={state.maximumResultRows}
+                  min={0}
+                  disabled={!hasQueryPolicyFeature || !canUpdatePolicy}
                   onValueChange={(v) =>
-                    handleNumberInput("maximumResultSize", v)
+                    handleNumberInput("maximumResultRows", v)
                   }
-                  suffix="MB"
+                  inputClassName="pr-16"
+                  suffix={t(
+                    "settings.general.workspace.maximum-sql-result.rows.rows"
+                  )}
                 />
               </div>
             </FormField>
           </PermissionGuard>
-        )}
 
-        {/* Maximum SQL Result Rows */}
-        <PermissionGuard permissions={["bb.policies.update"]} display="block">
-          <FormField
-            title={
-              <span className="flex flex-row justify-start items-center gap-x-2">
-                {t("settings.general.workspace.maximum-sql-result.rows.self")}
-                <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
-              </span>
-            }
-            description={
-              <>
-                {t(
-                  "settings.general.workspace.maximum-sql-result.rows.description"
-                )}{" "}
-                <span className="font-semibold! textinfolabel">
-                  {t("settings.general.workspace.no-limit")}
-                </span>
-              </>
-            }
+          {/* Query Timeout (seconds) */}
+          <PermissionGuard
+            permissions={["bb.settings.setWorkspaceProfile"]}
+            display="block"
           >
-            <div className="w-full flex flex-row justify-start items-center gap-4">
-              <NumberInput
-                className="w-60"
-                value={state.maximumResultRows}
-                min={0}
-                disabled={!hasQueryPolicyFeature || !canUpdatePolicy}
-                onValueChange={(v) => handleNumberInput("maximumResultRows", v)}
-                inputClassName="pr-16"
-                suffix={t(
-                  "settings.general.workspace.maximum-sql-result.rows.rows"
-                )}
-              />
-            </div>
-          </FormField>
-        </PermissionGuard>
-
-        {/* Query Timeout (seconds) */}
-        <PermissionGuard
-          permissions={["bb.settings.setWorkspaceProfile"]}
-          display="block"
-        >
-          <FormField
-            title={
-              <span className="flex flex-row justify-start items-center gap-x-2">
-                {t("settings.general.workspace.query-data-policy.timeout.self")}
-                <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
-              </span>
-            }
-            description={
-              <>
-                {t(
-                  "settings.general.workspace.query-data-policy.timeout.description"
-                )}{" "}
-                <span className="font-semibold! textinfolabel">
-                  {t("settings.general.workspace.no-limit")}
+            <FormField
+              title={
+                <span className="flex flex-row justify-start items-center gap-x-2">
+                  {t(
+                    "settings.general.workspace.query-data-policy.timeout.self"
+                  )}
+                  <FeatureBadge feature={PlanFeature.FEATURE_QUERY_POLICY} />
                 </span>
-              </>
-            }
-          >
-            <div className="w-full flex flex-row justify-start items-center gap-4">
-              <NumberInput
-                className="w-60"
-                value={state.maxQueryTimeInSeconds}
-                min={0}
-                disabled={!hasQueryPolicyFeature || !canSetWorkspaceProfile}
-                onValueChange={(v) =>
-                  handleNumberInput("maxQueryTimeInSeconds", v)
-                }
-                inputClassName="pr-20"
-                suffix={t(
-                  "settings.general.workspace.query-data-policy.seconds"
-                )}
-              />
-            </div>
-          </FormField>
-        </PermissionGuard>
-
+              }
+              description={
+                <>
+                  {t(
+                    "settings.general.workspace.query-data-policy.timeout.description"
+                  )}{" "}
+                  <span className="font-semibold! textinfolabel">
+                    {t("settings.general.workspace.no-limit")}
+                  </span>
+                </>
+              }
+            >
+              <div className="w-full flex flex-row justify-start items-center gap-4">
+                <NumberInput
+                  className="w-60"
+                  value={state.maxQueryTimeInSeconds}
+                  min={0}
+                  disabled={!hasQueryPolicyFeature || !canSetWorkspaceProfile}
+                  onValueChange={(v) =>
+                    handleNumberInput("maxQueryTimeInSeconds", v)
+                  }
+                  inputClassName="pr-20"
+                  suffix={t(
+                    "settings.general.workspace.query-data-policy.seconds"
+                  )}
+                />
+              </div>
+            </FormField>
+          </PermissionGuard>
+        </FeatureEntry>
         {/* SQL Editor theme — dev-only until the feature ships. */}
         <PermissionGuard
           permissions={["bb.settings.setWorkspaceProfile"]}
