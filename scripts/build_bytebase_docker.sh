@@ -12,7 +12,7 @@ cd "$(dirname "$0")/../"
 
 echo "Start building Bytebase docker image ${VERSION}..."
 
-docker build -f ./Dockerfile \
+docker build -f ./docker/Dockerfile \
     --build-arg VERSION="${VERSION}" \
     --build-arg GIT_COMMIT="${GIT_COMMIT}"\
     -t bytebase/bytebase .
